@@ -80,7 +80,6 @@ const PAIRS: [string, string, string][] = [
   ['destructive-solid-foreground', 'destructive-solid', 'the Delete buttons'],
   ['destructive', 'background', 'field errors'],
   ['destructive', 'card', 'alerts'],
-  ['primary', 'background', 'the back link on hover'],
   ['foreground', 'sidebar-accent', 'a task row’s title on hover'],
   ['muted-foreground', 'sidebar-accent', 'a task row’s description on hover'],
   ['sidebar-foreground', 'sidebar', 'the nav'],

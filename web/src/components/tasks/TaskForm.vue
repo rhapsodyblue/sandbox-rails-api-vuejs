@@ -146,8 +146,15 @@ async function submit() {
     >
       <span><span class="text-required">*</span> {{ t('Required field') }}</span>
       <div class="flex items-center gap-2 self-end">
-        <RouterLink :to="cancelTo" :class="button('outline', 'lg')">{{ t('Cancel') }}</RouterLink>
-        <button type="submit" :class="button('default', 'lg')" :disabled="processing">
+        <RouterLink :to="cancelTo" :class="button('outline', 'lg')" class="min-w-20">{{
+          t('Cancel')
+        }}</RouterLink>
+        <button
+          type="submit"
+          :class="button('default', 'lg')"
+          class="min-w-20"
+          :disabled="processing"
+        >
           <Check :size="16" aria-hidden="true" />
           {{ submitLabel }}
         </button>

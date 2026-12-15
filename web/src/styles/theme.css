@@ -116,21 +116,23 @@
   --radius: 0.625rem;
 }
 
-/* The design system's `.dark` theme: neutral grays, lighter the higher a surface sits. */
+/* The design system's `.dark` theme: neutral grays, lighter the higher a surface sits. This app
+   brightens its text for legibility, like Todoist: the text colors #e6e6e6 → #f5f5f5, muted text
+   #a3a3a3 → #b8b8b8, and the gray (To do) badge #b0b0b0 on #2e2e2e → #e0e0e0 on #3d3d3d. */
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #1f1f1f;
-    --foreground: #e6e6e6;
+    --foreground: #f5f5f5;
     --card: #262626;
-    --card-foreground: #e6e6e6;
+    --card-foreground: #f5f5f5;
     --popover: #2a2a2a;
-    --popover-foreground: #e6e6e6;
+    --popover-foreground: #f5f5f5;
     --primary: #26a9ea;
     --primary-foreground: #1f1f1f;
     --secondary: #13344c;
     --secondary-foreground: #e2f3fb;
     --muted: #2e2e2e;
-    --muted-foreground: #a3a3a3;
+    --muted-foreground: #b8b8b8;
     --accent: #13344c;
     --accent-foreground: #e2f3fb;
     --destructive: #f28b85;
@@ -139,19 +141,19 @@
     --border: #3b3b3b;
     --input: #525252;
     --ring: #26a9ea;
-    --brand: #e6e6e6;
+    --brand: #f5f5f5;
     --brand-foreground: #ffffff;
     --sidebar: #262626;
-    --sidebar-foreground: #e6e6e6;
+    --sidebar-foreground: #f5f5f5;
     --sidebar-border: #2e2e2e;
     --sidebar-accent: #333333;
-    --sidebar-accent-foreground: #e6e6e6;
+    --sidebar-accent-foreground: #f5f5f5;
     --overlay: rgba(0, 0, 0, 0.6);
     --ring-card: 0 0 0 1px rgba(255, 255, 255, 0.1);
     --shadow-1: 0 0 0 1px rgba(255, 255, 255, 0.1);
     --shadow-2: 0 0 0 1px rgba(255, 255, 255, 0.1);
-    --neutral-bg: #2e2e2e;
-    --neutral-fg: #b0b0b0;
+    --neutral-bg: #3d3d3d;
+    --neutral-fg: #e0e0e0;
     --warning-bg: oklch(28% 0.06 50);
     --warning-fg: oklch(82% 0.13 70);
     --success-bg: oklch(27% 0.05 166);

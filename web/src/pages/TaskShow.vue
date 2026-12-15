@@ -81,7 +81,7 @@ async function remove() {
       </p>
       <div class="flex justify-end gap-2 border-t pt-5">
         <DeleteTaskButton :task="task" :disabled="deleting" @confirm="remove" />
-        <RouterLink :to="`/tasks/${task.id}/edit`" :class="button()">
+        <RouterLink :to="`/tasks/${task.id}/edit`" :class="button()" class="min-w-20">
           {{ t('Edit task (button)') }}
         </RouterLink>
       </div>

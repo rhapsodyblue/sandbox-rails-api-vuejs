@@ -4,7 +4,7 @@
 // Tailwind scans this file, so every class appears here as a full literal.
 
 const BUTTON_BASE =
-  'inline-flex shrink-0 cursor-pointer items-center rounded-lg border border-transparent bg-clip-padding font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0'
+  'inline-flex shrink-0 cursor-pointer items-center rounded-lg border border-transparent bg-clip-padding whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0'
 
 const FIELD =
   'w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 text-sm font-normal text-foreground transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20'
@@ -18,9 +18,9 @@ const BUTTON_VARIANTS = {
    * gradient's corner-to-corner axis on a wide button; `to-br` would run nearly top to bottom.
    */
   default:
-    'bg-linear-105/srgb from-primary-gradient-start to-primary-gradient-end to-60% text-primary-gradient-foreground hover:to-primary-gradient-end-hover active:to-primary-gradient-end-hover',
-  outline: 'border-border bg-background hover:bg-muted hover:text-foreground',
-  ghost: 'hover:bg-muted hover:text-foreground',
+    'bg-linear-105/srgb font-semibold from-primary-gradient-start to-primary-gradient-end to-60% text-primary-gradient-foreground hover:to-primary-gradient-end-hover active:to-primary-gradient-end-hover',
+  outline: 'border-border bg-background font-semibold text-foreground hover:bg-muted',
+  ghost: 'font-medium hover:bg-muted hover:text-foreground',
   /** A filled neutral button (the confirm dialog's Cancel): the text color at 10%, in both modes. */
   secondary: 'bg-foreground/10 font-semibold text-foreground hover:bg-foreground/15',
   /** The solid red of deleting (the detail page's and the confirm dialog's Delete), white text. */
