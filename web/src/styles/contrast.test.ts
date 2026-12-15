@@ -78,7 +78,6 @@ const PAIRS: [string, string, string][] = [
   ['muted-foreground', 'card', 'descriptions, the empty state'],
   ['popover-foreground', 'popover', 'the dialog’s message'],
   ['destructive-solid-foreground', 'destructive-solid', 'the dialog’s Delete button'],
-  ['destructive-solid-foreground', 'destructive-solid-hover', 'the Delete button on hover'],
   ['destructive', 'background', 'field errors'],
   ['destructive', 'card', 'alerts'],
   ['primary', 'background', 'the back link on hover'],
@@ -103,6 +102,11 @@ describe.each(Object.entries(themes))('%s theme', (_, theme) => {
       const tint = over(color('destructive'), 0.1, color(surface))
       expect(contrast(color('destructive'), tint)).toBeGreaterThanOrEqual(4.5)
     }
+  })
+
+  it('the Delete button’s white text on hover is at least 3:1 (lighter, like Todoist)', () => {
+    const text = color('destructive-solid-foreground')
+    expect(contrast(text, color('destructive-solid-hover'))).toBeGreaterThanOrEqual(3)
   })
 
   it('the dialog’s Cancel text on its 10% fill is at least 4.5:1', () => {

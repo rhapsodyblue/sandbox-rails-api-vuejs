@@ -49,7 +49,7 @@ function onClose() {
         <button type="submit" value="cancel" :class="button('secondary')" autofocus>
           {{ t('Cancel') }}
         </button>
-        <button type="submit" value="confirm" :class="button('destructiveSolid')">
+        <button type="submit" value="confirm" :class="button('destructiveSolid')" class="min-w-20">
           {{ pendingConfirm?.confirmLabel }}
         </button>
       </div>
