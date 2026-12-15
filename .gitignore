@@ -1,0 +1,27 @@
+# This plan and other scratch files (never committed)
+/tmp/
+.DS_Store
+
+# Rails API
+/api/.bundle
+/api/log/*
+!/api/log/.keep
+/api/tmp/*
+!/api/tmp/.keep
+/api/tmp/pids/*
+!/api/tmp/pids/.keep
+/api/storage/*
+!/api/storage/.keep
+/api/config/master.key
+/api/.env*
+
+# Vue SPA
+/web/node_modules
+/web/dist
+/web/coverage
+/web/*.local
+/web/.eslintcache
+/web/*.tsbuildinfo
+
+# Personal Claude Code settings
+/.claude/settings.local.json

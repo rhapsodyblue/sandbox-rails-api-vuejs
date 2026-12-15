@@ -1,0 +1,111 @@
+name: sandbox-rails-api-vuejs
+
+x-api-common: &api-common
+  # One image for api and test, so rebuilding either updates both.
+  image: sandbox-rails-api-vuejs-api-dev
+  build:
+    context: ./api
+    dockerfile: Dockerfile.dev
+  working_dir: /app/api
+  volumes:
+    - .:/app
+    # Gems stay in a volume, out of the bind mount.
+    - bundle:/usr/local/bundle
+  environment: &api-env
+    DB_HOST: postgres
+    DB_USERNAME: user
+    DB_PASSWORD: password
+  stdin_open: true
+  tty: true
+
+x-web-common: &web-common
+  image: sandbox-rails-api-vuejs-web-dev
+  build:
+    context: ./web
+    dockerfile: Dockerfile.dev
+  working_dir: /app/web
+  volumes:
+    - .:/app
+    # Linux node_modules and the pnpm store stay out of the bind mount.
+    - web_node_modules:/app/web/node_modules
+    - pnpm_store:/pnpm-store
+  environment: &web-env
+    pnpm_config_store_dir: /pnpm-store
+
+services:
+  # Rails API (Puma). bin/setup installs gems and prepares the database first.
+  # A leftover server.pid (bind-mounted tmp/) would stop Puma from starting.
+  api:
+    <<: *api-common
+    command: ["sh", "-c", "rm -f tmp/pids/server.pid && bin/setup --skip-server && exec bin/rails server -b 0.0.0.0"]
+    ports:
+      # Host ports 3013/3014 avoid clashing with the other sandboxes (3000-3012).
+      - "3014:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Vite dev server for the Vue SPA. Proxies /api to the api service, so the
+  # browser sees one origin (no CORS).
+  web:
+    <<: *web-common
+    command: ["sh", "-c", "pnpm install --frozen-lockfile && pnpm dev"]
+    environment:
+      <<: *web-env
+      API_PROXY_TARGET: http://api:3000
+    ports:
+      - "3013:3013"
+    depends_on:
+      api:
+        condition: service_started
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    ports:
+      # Host port 5442 avoids clashing with the other sandboxes (5432-5441).
+      - "5442:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  # Swagger UI for openapi/openapi.yaml; proxies /api/ to the API so "Try it out" works.
+  openapi:
+    image: swaggerapi/swagger-ui:v5.32.0
+    environment:
+      SWAGGER_JSON: /app/openapi.yaml
+    ports:
+      - "8086:8080"
+    volumes:
+      # Mount the directory, not the file: a single-file bind mount keeps
+      # pointing at the old inode after an editor replaces openapi.yaml.
+      - ./openapi:/app:ro
+      - ./docker/openapi.conf.template:/etc/nginx/templates/default.conf.template:ro
+    depends_on:
+      api:
+        condition: service_started
+
+  # RSpec against the test database: `docker compose run --rm test [rspec args]`.
+  test:
+    <<: *api-common
+    environment:
+      <<: *api-env
+      RAILS_ENV: test
+    entrypoint: ["bin/docker-test-entrypoint"]
+    command: []
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles: ["test"]
+
+volumes:
+  bundle:
+  postgres_data:
+  web_node_modules:
+  pnpm_store:

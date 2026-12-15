@@ -1,0 +1,12 @@
+# Development and test image of the Vue SPA. The host needs no Node.js.
+FROM node:26.14.0-bookworm-slim
+
+# Node.js 25+ no longer ships Corepack, so install pnpm directly (pinned).
+# Keep it in sync with the packageManager field of package.json.
+RUN npm install -g pnpm@12.26.0
+
+WORKDIR /app/web
+
+EXPOSE 3013
+
+CMD ["pnpm", "dev"]

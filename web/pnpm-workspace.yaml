@@ -1,0 +1,5 @@
+# openapi-typescript 7 declares `typescript: ^5.x`, but works with TypeScript 6
+# (same generated output). Remove when it widens its peer range.
+peerDependencyRules:
+  allowedVersions:
+    openapi-typescript>typescript: '6'
