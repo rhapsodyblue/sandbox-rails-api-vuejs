@@ -78,6 +78,7 @@ const PAIRS: [string, string, string][] = [
   ['muted-foreground', 'card', 'descriptions, the empty state'],
   ['popover-foreground', 'popover', 'the dialog’s message'],
   ['destructive-solid-foreground', 'destructive-solid', 'the dialog’s Delete button'],
+  ['destructive-solid-foreground', 'destructive-solid-hover', 'the Delete button on hover'],
   ['destructive', 'background', 'field errors'],
   ['destructive', 'card', 'alerts'],
   ['primary', 'background', 'the back link on hover'],

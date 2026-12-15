@@ -25,7 +25,7 @@ const BUTTON_VARIANTS = {
   secondary: 'bg-foreground/10 text-foreground hover:bg-foreground/15',
   /** The solid red of a final confirmation (the confirm dialog's Delete), white text. */
   destructiveSolid:
-    'bg-destructive-solid font-semibold text-destructive-solid-foreground hover:bg-destructive-solid/90 focus-visible:border-destructive-solid focus-visible:ring-destructive-solid/40',
+    'bg-destructive-solid font-semibold text-destructive-solid-foreground hover:bg-destructive-solid-hover focus-visible:border-destructive-solid focus-visible:ring-destructive-solid/40',
   destructive:
     'bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20',
 }
