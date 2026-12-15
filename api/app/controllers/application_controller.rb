@@ -1,5 +1,6 @@
-# Base of every API controller: JSON errors in the contract's shape
-# (openapi/openapi.yaml), whatever goes wrong.
+# Base of every API controller: authentication (a Keycloak access token on
+# every action unless allowed otherwise), authorization helpers (Pundit), and
+# JSON errors in the contract's shape (openapi/openapi.yaml), whatever goes wrong.
 class ApplicationController < ActionController::API
   # Request bodies are read by Tasks::Params, not wrapped into `params`.
   wrap_parameters false
@@ -14,12 +15,22 @@ class ApplicationController < ActionController::API
   rescue_from Tasks::Params::MalformedJSON, ActionDispatch::Http::Parameters::ParseError, with: :malformed_json
   rescue_from BodyTooLarge, with: :body_too_large
 
+  # After the handlers above, so their own handlers take precedence.
+  include Authentication
+  include Pundit::Authorization
+
+  # Unknown routes answer 404 whether or not a token was sent.
+  allow_unauthenticated_access only: :route_not_found
+
   # Unknown routes (config/routes.rb sends them here).
   def route_not_found
     render_error :not_found, "Not Found"
   end
 
   private
+    # The user policies are checked for (Pundit).
+    def pundit_user = Current.user
+
     def render_error(status, message)
       render json: { error: message }, status:
     end

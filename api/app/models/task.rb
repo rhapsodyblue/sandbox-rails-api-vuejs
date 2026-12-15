@@ -2,6 +2,8 @@ class Task < ApplicationRecord
   TITLE_MAX_LENGTH = 200
   DESCRIPTION_MAX_LENGTH = 2000
 
+  belongs_to :owner, class_name: "User", inverse_of: :tasks
+
   # Values are stored as upper-case strings, matching the other sandboxes.
   # The API accepts only these values (Tasks::Params checks them first): the
   # enum would also accept the lower-case keys.

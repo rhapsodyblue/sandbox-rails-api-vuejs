@@ -1,13 +1,25 @@
 module Api
   # Task CRUD (openapi/openapi.yaml). Every failure is JSON: 400 with issues
-  # for invalid bodies, 404 "Task not found" for unknown or malformed IDs.
+  # for invalid bodies, 404 "Task not found" for unknown or malformed IDs and
+  # for others' tasks (TaskPolicy). Tasks are looked up within the user's
+  # policy scope, then authorized.
   class TasksController < ApplicationController
     UUID = /\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/
 
+    # Every successful response passed authorization (a missing `authorize` or
+    # `policy_scope` raises in development and in the specs). Responses that
+    # stop early, such as a 400 for an invalid body, have nothing to authorize.
+    after_action :verify_authorized, if: -> { response.successful? }
+    after_action :verify_policy_scoped, except: :create, if: -> { response.successful? }
+
     rescue_from ActiveRecord::RecordNotFound, with: :task_not_found
+    # Not 403: that would tell others the task exists. The policy scope already
+    # hides others' tasks, so this guards against the two drifting apart.
+    rescue_from Pundit::NotAuthorizedError, with: :task_not_found
 
     def index
-      render json: Task.newest_first.map { |task| TaskSerializer.call(task) }
+      authorize Task
+      render json: policy_scope(Task).newest_first.map { |task| TaskSerializer.call(task) }
     end
 
     def show
@@ -15,7 +27,8 @@ module Api
     end
 
     def create
-      task = Task.new
+      authorize Task
+      task = Task.new(owner: Current.user)
       return unless assign_valid(task, Tasks::Params.for_create(request_body))
 
       task.save!
@@ -39,12 +52,14 @@ module Api
     end
 
     private
-      # Path parameters only: `params` would also parse the request body.
+      # The task with the path's ID among those the user can see, authorized
+      # for the current action. Path parameters only: `params` would also parse
+      # the request body.
       def find_task
         id = request.path_parameters[:id].to_s
         raise ActiveRecord::RecordNotFound unless UUID.match?(id)
 
-        Task.find(id)
+        authorize policy_scope(Task).find(id)
       end
 
       # Assigns the sent fields to `task` and validates them, rendering 400

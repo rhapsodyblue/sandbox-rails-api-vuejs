@@ -9,6 +9,9 @@ RSpec.describe "Tasks API" do
   include ActiveSupport::Testing::TimeHelpers
 
   let(:missing_id) { "00000000-0000-4000-8000-000000000000" }
+  let(:user) { create(:user) }
+
+  before { sign_in_as(user) }
 
   def issue(path, message) = { "path" => path, "message" => message }
 
@@ -133,7 +136,7 @@ RSpec.describe "Tasks API" do
 
     it "lists the tasks newest first" do
       %w[First Second Third].each_with_index do |title, index|
-        create(:task, title:, created_at: (3 - index).minutes.ago)
+        create(:task, title:, owner: user, created_at: (3 - index).minutes.ago)
       end
 
       get "/api/tasks"
@@ -263,7 +266,8 @@ RSpec.describe "Tasks API" do
   end
 
   it "returns a generic 500 without the exception's message" do
-    allow(Task).to receive(:newest_first).and_raise(ActiveRecord::ConnectionNotEstablished, "connection refused to secret-host")
+    allow_any_instance_of(TaskPolicy::Scope).to receive(:resolve)
+      .and_raise(ActiveRecord::ConnectionNotEstablished, "connection refused to secret-host")
 
     get "/api/tasks"
 

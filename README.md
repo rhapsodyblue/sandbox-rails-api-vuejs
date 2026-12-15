@@ -1,6 +1,6 @@
 # sandbox-rails-api-vuejs
 
-Task management app with a Rails 8.1 JSON API (`api/`) and a Vue 3 single-page app (`web/`, TypeScript, Vite, Vue Router, Tailwind CSS v4), backed by PostgreSQL. It has the same features as `sandbox-rails-vuejs-inertia`, and its look follows the personal design system (Claude Design). The screens are in English and Japanese, following the browser's language. See `AGENTS.md` for how the code is organized.
+Task management app with a Rails 8.1 JSON API (`api/`) and a Vue 3 single-page app (`web/`, TypeScript, Vite, Vue Router, Tailwind CSS v4), backed by PostgreSQL. It has the same features as `sandbox-rails-vuejs-inertia`, with sign-in through Keycloak: each user sees their own tasks, and admins see everyone's. Its look follows the personal design system (Claude Design). The screens are in English and Japanese, following the browser's language. See `AGENTS.md` for how the code is organized.
 
 ## Requirements
 
@@ -19,8 +19,29 @@ docker compose up
 | <http://localhost:3013> | The app (Vite dev server; `/api` is proxied to the API) |
 | <http://localhost:3014/api/health> | The Rails API directly |
 | <http://localhost:8086> | Swagger UI for `openapi/openapi.yaml` |
+| <http://localhost:8181> | Keycloak (admin console: `admin` / `admin`) |
 
 PostgreSQL is published on host port 5442 (user `user`, password `password`).
+
+## Signing in
+
+The app signs in with Keycloak (realm `task-app`, imported from `keycloak/realm-export.json` on start). Test users, password = username:
+
+| User | Password |
+| --- | --- |
+| `alice` | `alice` |
+| `bob` | `bob` |
+
+Users get an account in the API's database on their first sign-in, as regular users who see only their own tasks. To make one an admin (sees, changes, and deletes every task), after they have signed in once:
+
+```sh
+docker compose run --rm api bin/rails "users:grant_admin[alice]"
+docker compose run --rm api bin/rails "users:revoke_admin[alice]"
+```
+
+To try the API in Swagger UI, get a token from the app (signed in, run `copy(await (await import('/src/lib/auth.ts')).authClient.getAccessToken())` in the browser's console) and paste it under **Authorize**. Tokens last 5 minutes.
+
+The realm is imported only when Keycloak's data is empty. After changing `realm-export.json`, recreate the container (`docker compose up -d --force-recreate keycloak`; Keycloak keeps its data in the container only). The test users have fixed IDs in the file, so they keep their tasks across recreations. The sign-in page's theme is `keycloak/themes/task-app` (theme caching is off: reload to see CSS changes; restart Keycloak after changing the messages).
 
 To stop everything: `docker compose down` (keeps the database and the installed gems and packages, which live in volumes).
 
@@ -32,10 +53,10 @@ The `api` service runs `bin/setup` on start, which installs gems and creates and
 docker compose run --rm api bin/rails db:migrate
 ```
 
-Add the sample tasks (safe to run more than once):
+Tasks belong to a user, so the sample tasks are added for one (after they have signed in once; titles they already have are skipped):
 
 ```sh
-docker compose run --rm api bin/rails db:seed
+docker compose run --rm api bin/rails "tasks:seed[alice]"
 ```
 
 The test database (`sandbox_rails_api_vuejs_test`) is prepared by the `test` service on each run.

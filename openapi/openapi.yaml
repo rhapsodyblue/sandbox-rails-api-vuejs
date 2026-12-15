@@ -5,17 +5,27 @@ info:
   description: |
     Task API of sandbox-rails-api-vuejs (Rails API). Copied from
     sandbox-go-nuxtjs, whose task endpoints follow the contract of
-    sandbox-bun-hono-react-router without authentication.
+    sandbox-bun-hono-react-router, with its Keycloak authentication.
+
+    Every endpoint except /health needs a Keycloak access token of the
+    task-app realm (audience task-api) as `Authorization: Bearer <token>`.
+    Users see and change their own tasks; admins see every task. Others'
+    tasks answer 404, as if they did not exist.
 servers:
   - url: /api
+security:
+  - bearerAuth: []
 tags:
   - name: tasks
     description: Task operations
+  - name: users
+    description: The signed-in user
 paths:
   /health:
     get:
       operationId: getHealth
       summary: Get API health status
+      security: []
       responses:
         "200":
           description: API is healthy
@@ -23,6 +33,26 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Health"
+  /me:
+    get:
+      operationId: getMe
+      tags:
+        - users
+      summary: Get the signed-in user
+      description: The user is created on their first request with a valid token.
+      responses:
+        "200":
+          description: The signed-in user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Me"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
   /tasks:
     get:
       operationId: listTasks
@@ -39,8 +69,12 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Task"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "500":
           $ref: "#/components/responses/InternalServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
     post:
       operationId: createTask
       tags:
@@ -63,8 +97,12 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "413":
           $ref: "#/components/responses/PayloadTooLarge"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "500":
           $ref: "#/components/responses/InternalServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
   /tasks/{id}:
     parameters:
       - name: id
@@ -87,8 +125,12 @@ paths:
                 $ref: "#/components/schemas/Task"
         "404":
           $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "500":
           $ref: "#/components/responses/InternalServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
     put:
       operationId: updateTask
       tags:
@@ -114,8 +156,12 @@ paths:
           $ref: "#/components/responses/PayloadTooLarge"
         "404":
           $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "500":
           $ref: "#/components/responses/InternalServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
     delete:
       operationId: deleteTask
       tags:
@@ -126,10 +172,32 @@ paths:
           description: Task deleted
         "404":
           $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
         "500":
           $ref: "#/components/responses/InternalServerError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: A Keycloak access token (realm task-app, audience task-api).
   schemas:
+    Me:
+      type: object
+      required:
+        - username
+        - admin
+      properties:
+        username:
+          type: string
+          description: Keycloak's preferred_username
+        admin:
+          type: boolean
+          description: Whether the user sees every task (managed in the API's database)
     Health:
       type: object
       required:
@@ -261,6 +329,21 @@ components:
             $ref: "#/components/schemas/Error"
     NotFound:
       description: Task not found ("Task not found")
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unauthorized:
+      description: |
+        No bearer token ("Bearer access token required"), or a token that is
+        invalid, expired, or not for this API ("Invalid or expired access token").
+        Sends `WWW-Authenticate: Bearer`.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    ServiceUnavailable:
+      description: Keycloak's signing keys could not be fetched ("Identity provider is temporarily unavailable")
       content:
         application/json:
           schema:

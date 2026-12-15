@@ -8,7 +8,8 @@
 
 The task management app of the other sandboxes, split into a **Rails API** (`api/`, JSON only) and a **Vue SPA** (`web/`). It ports `sandbox-rails-vuejs-inertia` (Rails 8.1 + Inertia + Vue 3) to an API + SPA architecture:
 
-- API contract (`openapi/openapi.yaml`): copied from `sandbox-go-nuxtjs`, whose task endpoints follow `sandbox-bun-hono-react-router` without authentication.
+- API contract (`openapi/openapi.yaml`): copied from `sandbox-go-nuxtjs`, whose task endpoints follow `sandbox-bun-hono-react-router`, plus that app's Keycloak authentication (bearer tokens, `GET /api/me`, 401 / 503).
+- Authentication: Keycloak in the browser with keycloak-js, as in `sandbox-bun-hono-react-router`; Rails verifies the access token. Authorization: Pundit policies.
 - Screens, components, and texts: from `sandbox-rails-vuejs-inertia` (`app/frontend/`).
 - Look: the personal design systems in Claude Design ([共通](https://claude.ai/artifact/Do4Ex42fzCgkxtYWFwXfzU), [Webアプリ](https://claude.ai/artifact/VGKtkcfHdbUPBMdW4Qfseu), [Task Manager](https://claude.ai/artifact/SqHBTffvUSYJXK1RA2jeU1)), not the purple theme of the other web sandboxes. `sandbox-kmp-ktor-swift-remix`'s web app follows the same systems and is the reference implementation (`web/app/styles/theme.css`, `web/app/ui/`).
 
@@ -20,17 +21,17 @@ The task management app of the other sandboxes, split into a **Rails API** (`api
 | 1 | Task CRUD API (validation, errors, contract tests with committee-rails) | Done |
 | 2 | Vue CRUD screens on the design system, English and Japanese | Done |
 | 3 | Quality tools (`bin/ci`, `pnpm check`) and documentation | Done |
-| 4 | Authentication with Keycloak (keycloak-js in the SPA, JWT verification in Rails) and per-user authorization | |
+| 4 | Authentication with Keycloak (keycloak-js in the SPA, JWT verification in Rails) and per-user authorization (Pundit) | Done |
 
 Out of scope: E2E tests, JSON logs, pre-commit hooks, Dev Container, production Dockerfile and deployment, GitHub Actions.
 
 ## Runtime and dependencies
 
 - Everything runs in Docker Compose; the host needs no Ruby or Node.js.
-- `api/`: Ruby 4.0 (`api/.ruby-version`), Rails 8.1 in API mode (`rails new --api`, without Action Mailer, Mailbox, Text, Cable, Active Storage, Solid, Kamal, Docker, CI). Development gems: RSpec, FactoryBot, RuboCop (omakase), Brakeman, bundler-audit. Gems live in the `bundle` volume.
+- `api/`: Ruby 4.0 (`api/.ruby-version`), Rails 8.1 in API mode (`rails new --api`, without Action Mailer, Mailbox, Text, Cable, Active Storage, Solid, Kamal, Docker, CI). Gems: `jwt` (access-token verification), `pundit` (authorization). Development gems: RSpec, FactoryBot, RuboCop (omakase), Brakeman, bundler-audit. Gems live in the `bundle` volume.
   - `api/Dockerfile.dev` is the only image (development and test). There is no production Dockerfile.
   - The application module is `SandboxRailsApiVuejs`, not `Api` (`rails new api` would name it `Api` and clash with the `Api::` controllers).
-- `web/`: Node.js 26 and pnpm 12 (`web/Dockerfile.dev`; keep the pnpm version in sync with `packageManager` in `web/package.json`). Scaffolded with `create-vue` (TypeScript, Vue Router, Vitest, ESLint, Prettier), without oxlint and Vue DevTools. Added: Tailwind CSS v4 (`@tailwindcss/vite`), `@lucide/vue`, `openapi-fetch`, `openapi-typescript`, `prettier-plugin-tailwindcss`. `node_modules` and the pnpm store live in volumes.
+- `web/`: Node.js 26 and pnpm 12 (`web/Dockerfile.dev`; keep the pnpm version in sync with `packageManager` in `web/package.json`). Scaffolded with `create-vue` (TypeScript, Vue Router, Vitest, ESLint, Prettier), without oxlint and Vue DevTools. Added: Tailwind CSS v4 (`@tailwindcss/vite`), `@lucide/vue`, `keycloak-js`, `openapi-fetch`, `openapi-typescript`, `prettier-plugin-tailwindcss`. `node_modules` and the pnpm store live in volumes.
   - `web/pnpm-workspace.yaml` lets `openapi-typescript` (peer `typescript ^5`) run with TypeScript 6, and overrides `glob` and `minimatch` (under `@vue/test-utils` > `js-beautify`, dev only) with patched versions so `pnpm audit` passes, as in `sandbox-rails-vuejs-inertia`. Remove each when the dependency updates.
 
 ## Compose services and ports
@@ -41,12 +42,14 @@ Out of scope: E2E tests, JSON logs, pre-commit hooks, Dev Container, production 
 | `api` | 3014 | 3000 | Puma. Runs `bin/setup --skip-server` (gems, `db:prepare`) before the server |
 | `postgres` | 5442 | 5432 | PostgreSQL 17, user `user` / `password` |
 | `openapi` | 8086 | 8080 | Swagger UI for `openapi/openapi.yaml`; proxies `/api/` to the API |
+| `keycloak` | 8181 | 8080 | Keycloak 26 in dev mode (`start-dev`), realm `task-app` imported from `keycloak/realm-export.json`, theme `keycloak/themes/task-app` |
 | `test` | | | Profile `test`. RSpec against the test database (`bin/docker-test-entrypoint`) |
 
 Ports were chosen to avoid the other sandboxes (web 3000–3012, Postgres 5432–5441, Swagger 8081–8085, Keycloak 8080 / 8180).
 
 - The browser talks to the API only through the Vite proxy (same origin), so the API has no CORS configuration (the generated `cors.rb` initializer was removed).
 - The proxy keeps the browser's `Host` header (`changeOrigin: false`): Rails' host authorization allows `localhost` in development but would block `api:3000`. Swagger UI's nginx sends `Host: localhost` for the same reason.
+- Keycloak's `--hostname` is `http://localhost:8181`, so tokens carry that issuer whether the browser or a container asks; the API fetches the signing keys over the Compose network (`KEYCLOAK_JWKS_URL`, `keycloak:8080`). Its data lives in the container (no volume): recreating it re-imports the realm.
 - `openapi/` is mounted as a directory: a single-file bind mount keeps pointing at the old file after an editor replaces `openapi.yaml`.
 
 ## API (`api/`)
@@ -60,19 +63,32 @@ Ports were chosen to avoid the other sandboxes (web 3000–3012, Postgres 5432�
   - `Api::TasksController` merges the type issues and the model's issues into one 400 in the contract's field order. Updates validate the body before looking up the task, so an invalid body is 400 even for an unknown ID. An ID that is not a UUID is a 404 without a query.
   - `TaskSerializer` is the only place that builds task JSON (camelCase keys, UTC timestamps with milliseconds).
   - `ApplicationController` turns failures into the contract's JSON errors: 400 for malformed JSON, 413 above 1 MiB (`request_body`), and a generic 500 that never includes the exception's message. Unknown routes and methods (PATCH, for example) reach `route_not_found` (404 "Not Found"). `config.exceptions_app` keeps errors outside the controllers JSON too, and `config.action_dispatch.default_headers` sets the same security headers as the other API sandboxes.
-- `db/seeds.rb` adds the three sample tasks of the other sandboxes (skipped when a title exists).
-- Tests: RSpec (`spec/`), FactoryBot (`spec/factories/`), support files in `spec/support/` (all loaded by `rails_helper.rb`), spec types inferred from the directory. Request specs go in `spec/requests/`; they send raw JSON (`post_json` / `put_json` in `spec/support/json_requests.rb`) and check the contract with committee-rails (`spec/support/committee.rb`): `assert_schema_conform(status)` for valid requests, `assert_response_schema_confirm(status)` when the request breaks the contract on purpose.
+- Authentication (`app/controllers/concerns/authentication.rb`, included in `ApplicationController`): every action needs `Authorization: Bearer <access token>` unless it calls `allow_unauthenticated_access` (the health check, unknown routes). The API keeps no session and sets no cookies.
+  - `AccessToken.verify` (`app/models/access_token.rb`) checks the token with the `jwt` gem: RS256 only, a key from the realm's JWKS, the issuer and audience from `config/initializers/keycloak.rb` (`config.x.keycloak`, from `KEYCLOAK_*` env, defaulting to the Compose values), `exp`/`nbf`, and a subject and `preferred_username`. The keys are cached in memory; a token with an unknown `kid` makes one refetch (key rotation), at most every 10 seconds.
+  - Responses and messages follow `sandbox-bun-hono-react-router`: no token → 401 "Bearer access token required" (`WWW-Authenticate: Bearer`); a bad token → 401 "Invalid or expired access token" (`error="invalid_token"`); the keys cannot be fetched → 503 "Identity provider is temporarily unavailable".
+  - `User.from_token` finds or creates the user by `(issuer, subject)` and follows a renamed username; `Current.user` holds them for the request. `GET /api/me` returns `{username, admin}`.
+- Authorization (Pundit, `app/policies/`): `ApplicationPolicy` denies everything; `TaskPolicy` lets everyone list and create, and the owner or an admin show, update, and delete. Its `Scope` is the user's own tasks, or all for an admin.
+  - `Api::TasksController` looks tasks up in `policy_scope(Task)` and then `authorize`s them, so others' tasks are 404 "Task not found" (never 403, which would reveal them); `Pundit::NotAuthorizedError` also maps to that 404. New tasks get `owner = Current.user`.
+  - `verify_authorized` / `verify_policy_scoped` run after successful responses only: a 400 for an invalid body (checked before the lookup) has nothing to authorize.
+  - Roles (`users.role`: `user` / `admin`) live in the API's database, not in Keycloak, and are read on every request: `bin/rails "users:grant_admin[name]"` / `users:revoke_admin` (`lib/tasks/users.rake`).
+- `tasks.owner_id` is required. The migration that added it stops if tasks exist (they would have no owner). Sample tasks are added per user with `bin/rails "tasks:seed[name]"` (`lib/tasks/tasks.rake`, skipped when a title exists); `db/seeds.rb` adds nothing.
+- Tests: RSpec (`spec/`), FactoryBot (`spec/factories/`), support files in `spec/support/` (all loaded by `rails_helper.rb`), spec types inferred from the directory. Request specs go in `spec/requests/`; they sign in with `sign_in_as(user)` (`spec/support/access_tokens.rb`: tokens signed with a test RSA key, whose JWKS replaces Keycloak's by stubbing `AccessToken::KeySet.fetch_json`), send raw JSON (`post_json` / `put_json` in `spec/support/json_requests.rb`) and check the contract with committee-rails (`spec/support/committee.rb`): `assert_schema_conform(status)` for valid requests, `assert_response_schema_confirm(status)` when the request breaks the contract on purpose.
 - `config/ci.rb` (`bin/ci`): setup, RuboCop, bundler-audit, Brakeman, RSpec. Run it in the `test` service so it uses the test database.
 
 ## SPA (`web/`)
 
-- `src/main.ts` picks the language, then mounts `App.vue` with the router (`src/router.ts`). `App.vue` wraps every page in `layouts/AppLayout.vue`, except routes with `meta.bare` (the unknown-URL page), and keys task pages by path so another task id remounts them.
-- Routes: `/` (`pages/TasksIndex.vue`), `/tasks/new`, `/tasks/:id`, `/tasks/:id/edit` (the id arrives as a prop), and a catch-all `pages/NotFound.vue`. Pages load their data with `useAsyncData` (`lib/async.ts`) and show a skeleton (`LoadingSkeleton`), the data, or an error with Retry; a 404 from the API shows `TaskNotFound` inside the layout.
+- `src/main.ts` picks the language, then mounts `App.vue` with the router (`src/router.ts`). `App.vue` renders nothing until the first navigation resolves, then wraps every page in `layouts/AppLayout.vue`, except routes with `meta.bare` (the sign-in and unknown-URL pages), and keys task pages by path so another task id remounts them.
+- Authentication (ported from `sandbox-bun-hono-react-router`):
+  - `lib/auth.ts`: `createAuthClient` wraps keycloak-js (public client `task-web`, authorization code flow with PKCE S256, `check-sso` on load so a reload stays signed in). The token stays in memory and is refreshed when it expires within 30 seconds. Sign-in passes the page's language (`ui_locales`) and comes back to the page; sign-out ends the Keycloak session and returns to `/sign-in`.
+  - `lib/guard.ts`: the first navigation waits for Keycloak; pages without `meta.public` redirect to `/sign-in?returnTo=…` (only same-origin paths are followed back). It drops URL fragments, which keycloak-js's callback leaves. A failed refresh or a 401 to a request that carried a token raises `onSessionExpired` (`lib/session.ts`), which sends the user to `/sign-in?reason=expired`.
+  - `lib/api.ts` adds the token to every request (`authMiddleware`). `pages/SignIn.vue` is the design system's SignInCard with a button to Keycloak; `components/layout/UserMenu.vue` shows "Signed in as alice (admin)" (admin from `GET /api/me`) and Sign out.
+  - Keycloak's own sign-in page uses `keycloak/themes/task-app` (on `keycloak.v2`): the same card in CSS with the theme tokens (light and dark), and the title in English and Japanese (`messages/*.properties`, Japanese as `\u` escapes).
+- Routes: `/` (`pages/TasksIndex.vue`), `/tasks/new`, `/tasks/:id`, `/tasks/:id/edit` (the id arrives as a prop), `/sign-in`, and a catch-all `pages/NotFound.vue`. Pages load their data with `useAsyncData` (`lib/async.ts`) and show a skeleton (`LoadingSkeleton`), the data, or an error with Retry; a 404 from the API shows `TaskNotFound` inside the layout.
 - Screens, components, and behavior are ported from `sandbox-go-nuxtjs` (itself from `sandbox-rails-vuejs-inertia`); the look and the class sets from `sandbox-kmp-ktor-swift-remix`'s web app, which follows the design system: `lib/ui.ts` is a copy of its `ui/classes.ts` (`button(variant, size)`, `field()`, `card()`; Tailwind scans it, so every class is a full literal).
-- `lib/api.ts`: the `openapi-fetch` client, the task calls, `ApiError` (status, English message, validation issues), and `errorMessageOf` (the message for a failed request). `lib/task.ts`: status labels and the client-side validation, with the API's rules and messages (the API validates again). The forms show issues from either on their fields.
+- `lib/api.ts`: the `openapi-fetch` client and the API calls. `lib/errors.ts`: `ApiError` (status, English message, validation issues) and `errorMessageOf` (the message for a failed request). `lib/task.ts`: status labels and the client-side validation, with the API's rules and messages (the API validates again). The forms show issues from either on their fields.
 - Deleting asks with `requestConfirm()` (`lib/confirm.ts`), which `components/ui/ConfirmDialog.vue` (a `<dialog>`, mounted once in the layout) answers.
 - `<title>` is "page name · Task Manager" (Task Manager design system); the list's is the app name alone, like the kmp web app. Each page calls `usePageTitle()` (`lib/title.ts`), since some titles depend on the loaded task.
-- `layouts/AppLayout.vue` is the design system's AppShell: a 256px sidebar from 768px up, a top bar below. Tasks is the only section, so its nav link is `aria-current="page"` (filled with `sidebar-accent`) on every page in the layout.
+- `layouts/AppLayout.vue` is the design system's AppShell: a 256px sidebar from 768px up, a top bar below, with the user menu at the bottom. Tasks is the only section, so its nav link is `aria-current="page"` (filled with `sidebar-accent`) on every page in the layout.
 - `components/layout/AppMark.vue`: the app mark (brand gradient, Lucide `Mountain` with stroke width 3); 28px in the sidebar, 44px with `large`.
 - `src/styles/theme.css` holds the design system's tokens, copied from `sandbox-kmp-ktor-swift-remix` (`web/app/styles/theme.css`); `src/styles/app.css` is the Tailwind entry point. Dark mode follows `prefers-color-scheme` (no toggle). When the design system changes, update the values from its "導入" section and keep them in step with the kmp copy.
 - `public/favicon.svg` / `favicon.png` are the Task Manager favicon (copied from the kmp app).
@@ -97,4 +113,5 @@ Ports were chosen to avoid the other sandboxes (web 3000–3012, Postgres 5432�
 ## API contract
 
 - `openapi/openapi.yaml` (OpenAPI 3.0.3) is the source of truth for both sides. After changing it, run `pnpm generate:api` in `web` and commit the generated file.
+- Every endpoint except `/health` (`security: []`) needs the `bearerAuth` scheme and may answer 401 or 503.
 - One change from the go-nuxtjs copy: the 400 response is `anyOf` ValidationError / Error, not `oneOf`. A validation error also matches `Error`, so strict validators (committee) reject it under `oneOf`.

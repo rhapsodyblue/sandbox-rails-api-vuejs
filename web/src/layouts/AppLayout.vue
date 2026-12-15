@@ -2,12 +2,19 @@
 import { ListTodo } from '@lucide/vue'
 
 import AppMark from '@/components/layout/AppMark.vue'
+import UserMenu from '@/components/layout/UserMenu.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import { t } from '@/i18n/messages'
+import { getMe } from '@/lib/api'
+import { useAsyncData } from '@/lib/async'
+import { authClient } from '@/lib/auth'
 import { APP_NAME } from '@/lib/title'
 
-// The design system's AppShell: a 256px sidebar from 768px up, a top bar below that. The account
-// section (signed-in user and Sign out) comes with authentication in Phase 4.
+// The design system's AppShell: a 256px sidebar from 768px up, a top bar below that, with the
+// signed-in user and Sign out. The username shows from the token at once; whether the user is an
+// admin comes from the API.
+const username = authClient.getUsername()
+const { data: me } = useAsyncData(getMe)
 </script>
 
 <template>
@@ -37,6 +44,11 @@ import { APP_NAME } from '@/lib/title'
           </a>
         </RouterLink>
       </nav>
+      <UserMenu
+        v-if="me?.username ?? username"
+        :username="me?.username ?? username ?? ''"
+        :admin="me?.admin"
+      />
     </aside>
     <main class="min-h-screen md:ml-64">
       <slot />

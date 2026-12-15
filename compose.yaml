@@ -38,12 +38,21 @@ services:
   api:
     <<: *api-common
     command: ["sh", "-c", "rm -f tmp/pids/server.pid && bin/setup --skip-server && exec bin/rails server -b 0.0.0.0"]
+    environment:
+      <<: *api-env
+      # Tokens name the browser-facing URL as their issuer; the API fetches the
+      # signing keys over the Compose network (config/initializers/keycloak.rb).
+      KEYCLOAK_ISSUER: http://localhost:8181/realms/task-app
+      KEYCLOAK_JWKS_URL: http://keycloak:8080/realms/task-app/protocol/openid-connect/certs
+      KEYCLOAK_AUDIENCE: task-api
     ports:
       # Host ports 3013/3014 avoid clashing with the other sandboxes (3000-3012).
       - "3014:3000"
     depends_on:
       postgres:
         condition: service_healthy
+      keycloak:
+        condition: service_started
 
   # Vite dev server for the Vue SPA. Proxies /api to the api service, so the
   # browser sees one origin (no CORS).
@@ -74,6 +83,30 @@ services:
       interval: 2s
       timeout: 3s
       retries: 20
+
+  # Keycloak (development mode) with the task-app realm and its sign-in theme.
+  # The realm is imported only when it does not exist yet: after editing
+  # realm-export.json, recreate the container (`docker compose up -d
+  # --force-recreate keycloak`). Theme caching is off, so theme edits show on reload.
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3
+    command:
+      - start-dev
+      - --import-realm
+      # The URL the browser uses; it is also the tokens' issuer.
+      - --hostname=http://localhost:8181
+      - --spi-theme-static-max-age=-1
+      - --spi-theme-cache-themes=false
+      - --spi-theme-cache-templates=false
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    ports:
+      # Host port 8181 avoids the other sandboxes' Keycloak (8080, 8180).
+      - "8181:8080"
+    volumes:
+      - ./keycloak/realm-export.json:/opt/keycloak/data/import/task-app-realm.json:ro
+      - ./keycloak/themes:/opt/keycloak/themes:ro
 
   # Swagger UI for openapi/openapi.yaml; proxies /api/ to the API so "Try it out" works.
   openapi:

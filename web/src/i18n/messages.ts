@@ -31,6 +31,9 @@ const ja = {
   'Signed in as {email}': '{email} でサインイン中',
   'Signed in as {email} (admin)': '{email} でサインイン中（管理者）',
   'Sign out': 'サインアウト',
+  // This app's user menu: Keycloak usernames rather than the kmp app's email addresses.
+  'Signed in as {username}': '{username} でサインイン中',
+  'Signed in as {username} (admin)': '{username} でサインイン中（管理者）',
   // Deleting
   Delete: '削除',
   'Delete {title}': '{title}を削除',
@@ -75,6 +78,10 @@ const ja = {
   // Sign-in
   'Sign in': 'サインイン',
   'Sign in to Task Manager': 'Task Manager にサインイン',
+  // This app's sign-in page (Keycloak shows the sign-in form).
+  'Continue to Keycloak to sign in.': 'Keycloak のサインイン画面に移動します。',
+  'Could not reach the sign-in service. Please try again later.':
+    'サインインのサービスに接続できませんでした。しばらくしてからもう一度お試しください。',
   'Enter your email and password to continue.': 'メールアドレスとパスワードを入力してください。',
   Email: 'メールアドレス',
   Password: 'パスワード',

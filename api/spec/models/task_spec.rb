@@ -2,13 +2,13 @@ require "rails_helper"
 
 RSpec.describe Task do
   def errors_for(attributes, field)
-    task = described_class.new(attributes)
+    task = described_class.new(attributes.merge(owner: build(:user)))
     task.validate
     task.errors.where(field).map(&:message)
   end
 
   it "defaults to To do and medium priority" do
-    task = described_class.create!(title: "A")
+    task = create(:task)
 
     expect(task.status_before_type_cast).to eq("TODO")
     expect(task.priority_before_type_cast).to eq("MEDIUM")
@@ -47,17 +47,31 @@ RSpec.describe Task do
   end
 
   describe "database constraints" do
-    # Bypass the model's validation: the CHECK constraints still reject these.
+    # Bypass the model's validation: the constraints still reject these.
+    let(:owner) { create(:user) }
+
+    def insert(columns, values)
+      described_class.connection.execute(
+        "INSERT INTO tasks (owner_id, created_at, updated_at, #{columns}) VALUES ('#{owner.id}', now(), now(), #{values})"
+      )
+    end
+
     [
-      "INSERT INTO tasks (title, created_at, updated_at) VALUES (repeat('x', 201), now(), now())",
-      "INSERT INTO tasks (title, created_at, updated_at) VALUES ('', now(), now())",
-      "INSERT INTO tasks (title, description, created_at, updated_at) VALUES ('A', repeat('x', 2001), now(), now())",
-      "INSERT INTO tasks (title, status, created_at, updated_at) VALUES ('A', 'ARCHIVED', now(), now())",
-      "INSERT INTO tasks (title, priority, created_at, updated_at) VALUES ('A', 'URGENT', now(), now())"
-    ].each do |sql|
-      it "rejects #{sql}" do
-        expect { described_class.connection.execute(sql) }.to raise_error(ActiveRecord::StatementInvalid, /check constraint/)
+      [ "title", "repeat('x', 201)" ],
+      [ "title", "''" ],
+      [ "title, description", "'A', repeat('x', 2001)" ],
+      [ "title, status", "'A', 'ARCHIVED'" ],
+      [ "title, priority", "'A', 'URGENT'" ]
+    ].each do |columns, values|
+      it "rejects (#{columns}) = (#{values})" do
+        expect { insert(columns, values) }.to raise_error(ActiveRecord::StatementInvalid, /check constraint/)
       end
+    end
+
+    it "requires an owner" do
+      expect {
+        described_class.connection.execute("INSERT INTO tasks (title, created_at, updated_at) VALUES ('A', now(), now())")
+      }.to raise_error(ActiveRecord::NotNullViolation)
     end
   end
 end

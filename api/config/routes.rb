@@ -3,6 +3,7 @@ Rails.application.routes.draw do
   # proxies /api here, so the browser sees one origin.
   scope "/api", module: "api", defaults: { format: :json } do
     get "health", to: "health#show"
+    get "me", to: "me#show"
     # Only the contract's methods: PATCH, for example, is a 404 like any unknown route.
     get "tasks", to: "tasks#index"
     post "tasks", to: "tasks#create"

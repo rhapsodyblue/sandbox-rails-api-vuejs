@@ -9,6 +9,7 @@ vi.mock('@/lib/api', async (importOriginal) => {
   const original = await importOriginal<typeof import('@/lib/api')>()
   return {
     ...original,
+    getMe: vi.fn(),
     listTasks: vi.fn(),
     getTask: vi.fn(),
     createTask: vi.fn(),

@@ -1,0 +1,272 @@
+/* The Keycloak sign-in page as the design system's SignInCard, like the app's own /sign-in page
+   (web/src/pages/SignIn.vue): a 384px card on the page background with the 44px app mark, the
+   brand-colored title, design-system fields, and the gradient primary button. Built on the
+   keycloak.v2 theme (PatternFly 5), restyled from sandbox-bun-hono-react-router's theme.
+   Colors are web/src/styles/theme.css's tokens; dark mode follows prefers-color-scheme. */
+
+:root {
+  --tm-background: #f7f9fb;
+  --tm-foreground: #0f1d2a;
+  --tm-card: #ffffff;
+  --tm-muted-foreground: #5a6876;
+  --tm-brand: #003153;
+  --tm-input: #cbd5df;
+  --tm-ring: #157eb8;
+  --tm-destructive: #b4423e;
+  --tm-card-line: rgba(15, 29, 42, 0.1);
+  --tm-gradient-start: #045486;
+  --tm-gradient-end: #157eb8;
+  --tm-gradient-end-hover: #07659f;
+  --keycloak-card-top-color: transparent;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --tm-background: #1f1f1f;
+    --tm-foreground: #e6e6e6;
+    --tm-card: #262626;
+    --tm-muted-foreground: #a3a3a3;
+    --tm-brand: #e6e6e6;
+    --tm-input: #525252;
+    --tm-ring: #26a9ea;
+    --tm-destructive: #f28b85;
+    --tm-card-line: rgba(255, 255, 255, 0.1);
+  }
+}
+
+/* The OS's fonts, like the app, instead of PatternFly's Red Hat fonts. */
+:root {
+  --pf-v5-global--FontFamily--text: system-ui, sans-serif;
+  --pf-v5-global--FontFamily--heading: system-ui, sans-serif;
+  --pf-v5-global--FontFamily--monospace: ui-monospace, monospace;
+}
+
+.login-pf body,
+.pf-v5-c-login {
+  min-height: 100vh;
+  background: var(--tm-background);
+  color: var(--tm-foreground);
+  font-family: system-ui, sans-serif;
+}
+
+/* PatternFly switches the container between block and grid by width; one column of 384px here. */
+.pf-v5-c-login__container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: calc(24rem + 3rem);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+}
+
+.pf-v5-c-login__header,
+.pf-v5-c-login__main {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+/* The card: the header (app mark) and the main part share one surface. The design system's
+   1px ring is drawn inside each half (inset shadows), so no line shows where they meet. */
+.pf-v5-c-login__header {
+  padding: 2rem 2rem 0;
+  border-radius: 0.875rem 0.875rem 0 0;
+  background: var(--tm-card);
+  box-shadow:
+    inset 0 1px 0 var(--tm-card-line),
+    inset 1px 0 0 var(--tm-card-line),
+    inset -1px 0 0 var(--tm-card-line);
+}
+
+.pf-v5-c-login__main {
+  overflow: hidden;
+  border-radius: 0 0 0.875rem 0.875rem;
+  background: var(--tm-card);
+  box-shadow:
+    inset 0 -1px 0 var(--tm-card-line),
+    inset 1px 0 0 var(--tm-card-line),
+    inset -1px 0 0 var(--tm-card-line);
+}
+
+/* The 44px app mark in place of the realm's name (the title says it). */
+#kc-header-wrapper {
+  display: block;
+  width: 2.75rem;
+  height: 2.75rem;
+  overflow: hidden;
+  background: url("../img/app-mark.svg") center / contain no-repeat;
+  color: transparent;
+  font-size: 0;
+}
+
+.pf-v5-c-login__main-header {
+  display: block;
+  padding: 1.5rem 2rem 0;
+  border: 0;
+  background: transparent;
+}
+
+/* No language switcher (the app has none): the page follows the app's language (ui_locales). */
+.pf-v5-c-login__main-header-utilities,
+.pf-v5-c-login__main-header .pf-v5-c-brand {
+  display: none;
+}
+
+#kc-page-title {
+  margin: 0;
+  color: var(--tm-brand);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 2rem;
+}
+
+.pf-v5-c-login__main-body {
+  padding: 1.5rem 2rem 2rem;
+  background: transparent;
+}
+
+.pf-v5-c-form {
+  gap: 1rem;
+}
+
+.pf-v5-c-form__label,
+.pf-v5-c-form__label-text {
+  color: var(--tm-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.pf-v5-c-form__label-required {
+  color: var(--tm-destructive);
+}
+
+.pf-v5-c-form-control {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 2.25rem;
+  border: 1px solid var(--tm-input);
+  border-radius: 0.625rem;
+  background: transparent;
+  color: var(--tm-foreground);
+  box-shadow: none;
+  font-size: 0.875rem;
+}
+
+.pf-v5-c-form-control::before,
+.pf-v5-c-form-control::after {
+  display: none;
+}
+
+.pf-v5-c-form-control input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.25rem 0.625rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  outline: 0;
+}
+
+.pf-v5-c-form-control:focus-within {
+  border-color: var(--tm-ring);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tm-ring) 50%, transparent);
+}
+
+.pf-v5-c-form-control.pf-m-error {
+  border-color: var(--tm-destructive);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tm-destructive) 20%, transparent);
+}
+
+.pf-v5-c-form__helper-text,
+.pf-v5-c-helper-text__item-text,
+.kc-feedback-text {
+  color: var(--tm-destructive);
+  font-size: 0.875rem;
+}
+
+.pf-v5-c-input-group {
+  gap: 0.5rem;
+}
+
+.pf-v5-c-input-group__item {
+  border: 0;
+}
+
+/* The password field's show/hide button. */
+.pf-v5-c-button.pf-m-control {
+  min-height: 2.25rem;
+  border: 1px solid var(--tm-input);
+  border-radius: 0.625rem;
+  background: transparent;
+  color: var(--tm-muted-foreground);
+}
+
+.pf-v5-c-button.pf-m-control::after {
+  display: none;
+}
+
+/* Alerts as the app's AlertMessage: the card's ring and destructive text. */
+.pf-v5-c-alert {
+  border: 0;
+  border-radius: 0.625rem;
+  background: var(--tm-card);
+  box-shadow: 0 0 0 1px var(--tm-card-line);
+  color: var(--tm-destructive);
+}
+
+.pf-v5-c-alert__title,
+.pf-v5-c-alert__description,
+.pf-v5-c-alert__icon {
+  color: inherit;
+}
+
+/* The design system's primary button: the gradient, white text in both modes, 36px, full width. */
+.pf-v5-c-button.pf-m-primary {
+  width: 100%;
+  min-height: 2.25rem;
+  margin-top: 0.5rem;
+  border: 0;
+  border-radius: 0.625rem;
+  background: linear-gradient(105deg, var(--tm-gradient-start), var(--tm-gradient-end) 60%);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.pf-v5-c-button.pf-m-primary:hover,
+.pf-v5-c-button.pf-m-primary:active {
+  background: linear-gradient(105deg, var(--tm-gradient-start), var(--tm-gradient-end-hover) 60%);
+}
+
+.pf-v5-c-button.pf-m-primary:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tm-ring) 50%, transparent);
+}
+
+.pf-v5-c-login__main-footer-band {
+  padding: 0 2rem 1.75rem;
+  color: var(--tm-muted-foreground);
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 480px) {
+  .pf-v5-c-login__container {
+    padding: 1.5rem 1rem;
+  }
+
+  .pf-v5-c-login__header {
+    padding: 1.5rem 1.5rem 0;
+  }
+
+  .pf-v5-c-login__main-header {
+    padding: 1.25rem 1.5rem 0;
+  }
+
+  .pf-v5-c-login__main-body {
+    padding: 1.25rem 1.5rem 1.5rem;
+  }
+}

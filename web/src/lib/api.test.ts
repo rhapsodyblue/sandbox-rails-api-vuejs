@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
-import { ApiError, errorMessageOf, isNotFound, unwrap } from './api'
+import { ApiError, authMiddleware, errorMessageOf, isNotFound, unwrap } from './api'
+import { onSessionExpired } from './session'
 
 const response = (status: number) => new Response(null, { status, statusText: 'Status text' })
 
@@ -41,5 +42,39 @@ describe('isNotFound and errorMessageOf', () => {
     expect(errorMessageOf(new ApiError('Not Found', 404))).toBe(
       'An unexpected error occurred. Please try again.',
     )
+  })
+})
+
+describe('authMiddleware', () => {
+  const run = async (auth: { getAccessToken: () => Promise<string | undefined> }) => {
+    const middleware = authMiddleware(auth)
+    const request = new Request('http://localhost/api/tasks')
+    const result = await middleware.onRequest!({ request } as never)
+    return (result as Request).headers.get('Authorization')
+  }
+
+  it('sends the access token as a bearer token', async () => {
+    expect(await run({ getAccessToken: async () => 'token-1' })).toBe('Bearer token-1')
+    expect(await run({ getAccessToken: async () => undefined })).toBeNull()
+  })
+
+  it('reports a 401 to a request with a token as an expired session', async () => {
+    const expired = vi.fn()
+    const unsubscribe = onSessionExpired(expired)
+    const middleware = authMiddleware({ getAccessToken: async () => undefined })
+    const signed = new Request('http://localhost/api/me', {
+      headers: { Authorization: 'Bearer t' },
+    })
+    const unsigned = new Request('http://localhost/api/me')
+    const respond = (request: Request, status: number) =>
+      middleware.onResponse!({ request, response: new Response(null, { status }) } as never)
+
+    await respond(signed, 401)
+    await respond(signed, 404)
+    // Without a token there was no session to expire.
+    await respond(unsigned, 401)
+
+    expect(expired).toHaveBeenCalledOnce()
+    unsubscribe()
   })
 })
