@@ -20,6 +20,12 @@ docker compose up
 | <http://localhost:3014/api/health> | The Rails API directly |
 | <http://localhost:8086> | Swagger UI for `openapi/openapi.yaml` |
 
+Add the sample tasks (safe to run more than once):
+
+```sh
+docker compose run --rm api bin/rails db:seed
+```
+
 PostgreSQL is published on host port 5442 (user `user`, password `password`).
 
 The `api` service installs gems and prepares the database on start; the `web` service installs packages. After editing the `Gemfile`, or to add a package:
@@ -41,7 +47,7 @@ docker compose run --rm test
 Arguments are passed to `rspec`:
 
 ```sh
-docker compose run --rm test spec/requests/health_spec.rb
+docker compose run --rm test spec/requests/tasks_spec.rb
 ```
 
 Run the SPA's component tests (Vitest):
@@ -71,7 +77,7 @@ docker compose run --rm --no-deps web pnpm build
 
 ## API contract
 
-`openapi/openapi.yaml` is the API contract. After changing it, regenerate the SPA's types:
+`openapi/openapi.yaml` is the API contract. The request specs check every response against it (committee-rails). After changing it, regenerate the SPA's types:
 
 ```sh
 docker compose run --rm --no-deps web pnpm generate:api

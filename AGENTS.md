@@ -17,7 +17,7 @@ The task management app of the other sandboxes, split into a **Rails API** (`api
 | Phase | Content | Status |
 | --- | --- | --- |
 | 0 | Setup: Compose, Rails API skeleton (`/api/health`), Vue SPA shell, API contract, Swagger UI | Done |
-| 1 | Task CRUD API (validation, errors, contract tests with committee-rails) | |
+| 1 | Task CRUD API (validation, errors, contract tests with committee-rails) | Done |
 | 2 | Vue CRUD screens on the design system, English and Japanese | |
 | 3 | Quality tools (`bin/ci`, `pnpm check`) and documentation | |
 | 4 | Authentication with Keycloak (keycloak-js in the SPA, JWT verification in Rails) and per-user authorization | |
@@ -54,7 +54,14 @@ Ports were chosen to avoid the other sandboxes (web 3000â€“3012, Postgres 5432â€
 - Every route lives under `scope "/api", module: "api"` in `config/routes.rb`, with controllers in `app/controllers/api/`. The generated `/up` health check was replaced by `GET /api/health` (`Api::HealthController`, `{"status":"ok"}`, no database access).
 - `config/database.yml` reads `DB_HOST`, `DB_PORT`, `DB_USERNAME`, and `DB_PASSWORD` (set by Compose). Databases: `sandbox_rails_api_vuejs_development` and `sandbox_rails_api_vuejs_test`.
 - Generators use UUID primary keys and RSpec (`config/application.rb`).
-- Tests: RSpec (`spec/`), FactoryBot (`spec/factories/`), support files in `spec/support/` (all loaded by `rails_helper.rb`), spec types inferred from the directory. Request specs go in `spec/requests/`.
+- The task endpoints behave like `sandbox-go-nuxtjs`'s (same messages, same order of checks), so its handler tests were ported to `spec/requests/tasks_spec.rb`:
+  - `Task` (`app/models/task.rb`) holds the field rules: the title is trimmed (Unicode whitespace too), required, and at most 200 characters; the description at most 2000. Status and priority are enums stored as the contract's upper-case strings (`TODO`, `MEDIUM`, ...). Validation messages are whole sentences in `config/locales/en.yml`, and the API returns `error.message`. CHECK constraints in the migration back the rules up.
+  - `Tasks::Params` (`app/models/tasks/params.rb`) reads the raw JSON body, because `params` cannot tell an absent key from `null` or a string from a number: malformed JSON, a non-object body, wrong types, and status values are checked there; keys outside the contract are ignored. `wrap_parameters` is off.
+  - `Api::TasksController` merges the type issues and the model's issues into one 400 in the contract's field order. Updates validate the body before looking up the task, so an invalid body is 400 even for an unknown ID. An ID that is not a UUID is a 404 without a query.
+  - `TaskSerializer` is the only place that builds task JSON (camelCase keys, UTC timestamps with milliseconds).
+  - `ApplicationController` turns failures into the contract's JSON errors: 400 for malformed JSON, 413 above 1 MiB (`request_body`), and a generic 500 that never includes the exception's message. Unknown routes and methods (PATCH, for example) reach `route_not_found` (404 "Not Found"). `config.exceptions_app` keeps errors outside the controllers JSON too, and `config.action_dispatch.default_headers` sets the same security headers as the other API sandboxes.
+- `db/seeds.rb` adds the three sample tasks of the other sandboxes (skipped when a title exists).
+- Tests: RSpec (`spec/`), FactoryBot (`spec/factories/`), support files in `spec/support/` (all loaded by `rails_helper.rb`), spec types inferred from the directory. Request specs go in `spec/requests/`; they send raw JSON (`post_json` / `put_json` in `spec/support/json_requests.rb`) and check the contract with committee-rails (`spec/support/committee.rb`): `assert_schema_conform(status)` for valid requests, `assert_response_schema_confirm(status)` when the request breaks the contract on purpose.
 - `config/ci.rb` (`bin/ci`): setup, RuboCop, bundler-audit, Brakeman, RSpec. Run it in the `test` service so it uses the test database.
 
 ## SPA (`web/`)
@@ -72,3 +79,4 @@ Ports were chosen to avoid the other sandboxes (web 3000â€“3012, Postgres 5432â€
 ## API contract
 
 - `openapi/openapi.yaml` (OpenAPI 3.0.3) is the source of truth for both sides. After changing it, run `pnpm generate:api` in `web` and commit the generated file.
+- One change from the go-nuxtjs copy: the 400 response is `anyOf` ValidationError / Error, not `oneOf`. A validation error also matches `Error`, so strict validators (committee) reject it under `oneOf`.

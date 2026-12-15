@@ -41,6 +41,23 @@ module SandboxRailsApiVuejs
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
 
+    # Security headers of a JSON API, the same as the other API sandboxes.
+    config.action_dispatch.default_headers = {
+      "X-Content-Type-Options" => "nosniff",
+      "X-Frame-Options" => "DENY",
+      "Referrer-Policy" => "no-referrer",
+      "Content-Security-Policy" => "default-src 'none'; frame-ancestors 'none'"
+    }
+
+    # Errors that escape the controllers (where ApplicationController's
+    # rescue_from does not reach) are JSON too: {"error":"Internal Server Error"}.
+    config.exceptions_app = lambda do |env|
+      status = env["PATH_INFO"].delete_prefix("/").to_i
+      status = 500 unless Rack::Utils::HTTP_STATUS_CODES.key?(status)
+      body = { error: Rack::Utils::HTTP_STATUS_CODES.fetch(status) }.to_json
+      [ status, { "content-type" => "application/json" }, [ body ] ]
+    end
+
     # New tables use UUID primary keys (gen_random_uuid()).
     config.generators do |g|
       g.orm :active_record, primary_key_type: :uuid

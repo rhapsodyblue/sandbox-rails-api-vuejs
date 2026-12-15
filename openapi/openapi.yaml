@@ -248,7 +248,9 @@ components:
       content:
         application/json:
           schema:
-            oneOf:
+            # anyOf, not oneOf: a ValidationError is also a valid Error (it has
+            # `error`), so it matches both.
+            anyOf:
               - $ref: "#/components/schemas/ValidationError"
               - $ref: "#/components/schemas/Error"
     PayloadTooLarge:

@@ -38,3 +38,8 @@ group :development, :test do
   # Test data factories [https://github.com/thoughtbot/factory_bot_rails]
   gem "factory_bot_rails"
 end
+
+group :test do
+  # Checks requests and responses in request specs against openapi/openapi.yaml [https://github.com/willnet/committee-rails]
+  gem "committee-rails", "~> 0.10.1"
+end
