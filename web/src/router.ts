@@ -1,26 +1,25 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+import NotFound from './pages/NotFound.vue'
+import TaskEdit from './pages/TaskEdit.vue'
+import TaskNew from './pages/TaskNew.vue'
+import TaskShow from './pages/TaskShow.vue'
 import TasksIndex from './pages/TasksIndex.vue'
-
-export const APP_NAME = 'Task Manager'
 
 declare module 'vue-router' {
   interface RouteMeta {
-    /** The page name in `<title>` ("Tasks · Task Manager"). */
-    title?: string
+    /** Without the sidebar (the unknown-URL page). */
+    bare?: boolean
   }
 }
 
-export const router = createRouter({
-  history: createWebHistory(),
-  routes: [{ path: '/', name: 'tasks', component: TasksIndex, meta: { title: 'Tasks' } }],
-})
+// Each page sets its own `<title>` (`usePageTitle`), since some depend on the loaded task.
+export const routes = [
+  { path: '/', name: 'tasks', component: TasksIndex },
+  { path: '/tasks/new', name: 'new-task', component: TaskNew },
+  { path: '/tasks/:id', name: 'task', component: TaskShow, props: true },
+  { path: '/tasks/:id/edit', name: 'edit-task', component: TaskEdit, props: true },
+  { path: '/:pathMatch(.*)*', name: 'not-found', component: NotFound, meta: { bare: true } },
+]
 
-/** `<title>`: "page name · Task Manager" (Task Manager design system), or the app name alone. */
-export function documentTitle(page?: string): string {
-  return page ? `${page} · ${APP_NAME}` : APP_NAME
-}
-
-router.afterEach((to) => {
-  document.title = documentTitle(to.meta.title)
-})
+export const router = createRouter({ history: createWebHistory(), routes })

@@ -1,6 +1,6 @@
 # sandbox-rails-api-vuejs
 
-Task management app with a Rails 8.1 JSON API (`api/`) and a Vue 3 single-page app (`web/`, TypeScript, Vite, Vue Router, Tailwind CSS v4), backed by PostgreSQL. It has the same features as `sandbox-rails-vuejs-inertia`, and its look follows the personal design system (Claude Design). See `AGENTS.md` for how the code is organized.
+Task management app with a Rails 8.1 JSON API (`api/`) and a Vue 3 single-page app (`web/`, TypeScript, Vite, Vue Router, Tailwind CSS v4), backed by PostgreSQL. It has the same features as `sandbox-rails-vuejs-inertia`, and its look follows the personal design system (Claude Design). The screens are in English and Japanese, following the browser's language. See `AGENTS.md` for how the code is organized.
 
 ## Requirements
 
@@ -55,6 +55,8 @@ Run the SPA's component tests (Vitest):
 ```sh
 docker compose run --rm --no-deps web pnpm test:run
 ```
+
+To see the screens in the other language, change the browser's preferred language (Japanese or English) and reload.
 
 ## Code quality
 
