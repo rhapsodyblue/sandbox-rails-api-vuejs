@@ -23,11 +23,9 @@ const BUTTON_VARIANTS = {
   ghost: 'hover:bg-muted hover:text-foreground',
   /** A filled neutral button (the confirm dialog's Cancel): the text color at 10%, in both modes. */
   secondary: 'bg-foreground/10 font-semibold text-foreground hover:bg-foreground/15',
-  /** The solid red of a final confirmation (the confirm dialog's Delete), white text. */
+  /** The solid red of deleting (the detail page's and the confirm dialog's Delete), white text. */
   destructiveSolid:
     'bg-destructive-solid font-semibold text-destructive-solid-foreground hover:bg-destructive-solid-hover focus-visible:border-destructive-solid focus-visible:ring-destructive-solid/40',
-  destructive:
-    'bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20',
 }
 
 const BUTTON_SIZES = {

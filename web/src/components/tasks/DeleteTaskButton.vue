@@ -6,7 +6,8 @@ import type { Task } from '@/lib/api'
 import { requestConfirm } from '@/lib/confirm'
 import { button } from '@/lib/ui'
 
-// `icon`: the list row's trash button. `button`: "Delete" on the detail page. Asks for
+// `icon`: the list row's trash button. `button`: "Delete" on the detail page, the same solid red
+// as the confirm dialog's Delete (lighter on hover, like Todoist). Asks for
 // confirmation, then emits `confirm`; the page deletes the task.
 const props = withDefaults(
   defineProps<{
@@ -31,7 +32,7 @@ async function onClick() {
 <template>
   <button
     type="button"
-    :class="variant === 'icon' ? button('ghost', 'icon') : button('destructive')"
+    :class="variant === 'icon' ? button('ghost', 'icon') : `${button('destructiveSolid')} min-w-20`"
     :aria-label="t('Delete {title}', { title: task.title })"
     :disabled="disabled"
     @click="onClick"

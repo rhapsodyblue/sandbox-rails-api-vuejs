@@ -10,10 +10,14 @@ describe('button', () => {
   })
 
   it('combines a variant and a size', () => {
-    const classes = button('destructive', 'lg')
-    expect(classes).toContain('text-destructive')
+    const classes = button('destructiveSolid', 'lg')
+    expect(classes).toContain('bg-destructive-solid')
     expect(classes).toContain('h-9')
     expect(classes).not.toContain('from-primary-gradient-start')
+  })
+
+  it('shows the pointer cursor', () => {
+    expect(button('ghost', 'icon')).toContain('cursor-pointer')
   })
 })
 
