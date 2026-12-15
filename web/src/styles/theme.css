@@ -16,6 +16,8 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-solid: var(--destructive-solid);
+  --color-destructive-solid-foreground: var(--destructive-solid-foreground);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -82,6 +84,10 @@
   --accent: #e2f3fb;
   --accent-foreground: #07659f;
   --destructive: #b4423e;
+  /* This app's addition: the confirm dialog's solid red button (white text), like Todoist's. Dark
+     mode needs its own red: the design system's light pink --destructive cannot carry white text. */
+  --destructive-solid: #b4423e;
+  --destructive-solid-foreground: #ffffff;
   --border: #e2e8ee;
   --input: #cbd5df;
   --ring: #157eb8;
@@ -124,6 +130,7 @@
     --accent: #13344c;
     --accent-foreground: #e2f3fb;
     --destructive: #f28b85;
+    --destructive-solid: #c4473f;
     --border: #3b3b3b;
     --input: #525252;
     --ring: #26a9ea;

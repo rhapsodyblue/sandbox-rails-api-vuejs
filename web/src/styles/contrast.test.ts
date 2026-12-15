@@ -76,7 +76,8 @@ const PAIRS: [string, string, string][] = [
   ['brand', 'sidebar', 'the app name'],
   ['muted-foreground', 'background', 'subtitles, the back link'],
   ['muted-foreground', 'card', 'descriptions, the empty state'],
-  ['muted-foreground', 'popover', 'the dialog’s message'],
+  ['popover-foreground', 'popover', 'the dialog’s message'],
+  ['destructive-solid-foreground', 'destructive-solid', 'the dialog’s Delete button'],
   ['destructive', 'background', 'field errors'],
   ['destructive', 'card', 'alerts'],
   ['primary', 'background', 'the back link on hover'],
@@ -101,6 +102,11 @@ describe.each(Object.entries(themes))('%s theme', (_, theme) => {
       const tint = over(color('destructive'), 0.1, color(surface))
       expect(contrast(color('destructive'), tint)).toBeGreaterThanOrEqual(4.5)
     }
+  })
+
+  it('the dialog’s Cancel text on its 10% fill is at least 4.5:1', () => {
+    const fill = over(color('foreground'), 0.1, color('popover'))
+    expect(contrast(color('foreground'), fill)).toBeGreaterThanOrEqual(4.5)
   })
 
   it('the primary button’s white text meets the design system’s figures', () => {

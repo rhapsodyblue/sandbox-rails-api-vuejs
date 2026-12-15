@@ -6,7 +6,10 @@ import { pendingConfirm } from '@/lib/confirm'
 import { button } from '@/lib/ui'
 
 // The confirmation dialog of requestConfirm() (lib/confirm.ts), mounted once in AppLayout.
-// Ported from sandbox-rails-vuejs-inertia, styled like the kmp web app's delete dialog.
+// Ported from sandbox-rails-vuejs-inertia. Styled after Todoist's delete dialog for legibility,
+// in dark mode especially: a bold title, the message in the text color rather than muted gray, a
+// filled Cancel, a solid red Delete, no footer band, and no focus outline around the dialog itself
+// (the focused button shows its ring).
 const dialog = ref<HTMLDialogElement>()
 
 watch(pendingConfirm, (request) => {
@@ -30,25 +33,23 @@ function onClose() {
     role="alertdialog"
     aria-labelledby="confirm-dialog-title"
     aria-describedby="confirm-dialog-message"
-    class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl bg-popover p-4 text-left whitespace-normal text-popover-foreground shadow-(--shadow-2) transition-[opacity,scale,display,overlay] transition-discrete duration-100 not-open:scale-95 not-open:opacity-0 backdrop:bg-overlay backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-100 not-open:backdrop:opacity-0 motion-reduce:transition-none starting:open:scale-95 starting:open:opacity-0 starting:open:backdrop:opacity-0"
+    class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl bg-popover p-5 text-left whitespace-normal text-popover-foreground shadow-(--shadow-2) transition-[opacity,scale,display,overlay] transition-discrete duration-100 outline-none not-open:scale-95 not-open:opacity-0 backdrop:bg-overlay backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-100 not-open:backdrop:opacity-0 motion-reduce:transition-none starting:open:scale-95 starting:open:opacity-0 starting:open:backdrop:opacity-0"
     @close="onClose"
   >
-    <form method="dialog" class="grid gap-4">
-      <div class="grid gap-1.5">
-        <h2 id="confirm-dialog-title" class="text-base font-medium">
+    <form method="dialog" class="grid gap-5">
+      <div class="grid gap-2">
+        <h2 id="confirm-dialog-title" class="text-base font-semibold">
           {{ pendingConfirm?.title }}
         </h2>
-        <p id="confirm-dialog-message" class="text-sm break-words text-muted-foreground">
+        <p id="confirm-dialog-message" class="text-sm leading-6 break-words">
           {{ pendingConfirm?.message }}
         </p>
       </div>
-      <div
-        class="-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end"
-      >
-        <button type="submit" value="cancel" :class="button('outline')" autofocus>
+      <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <button type="submit" value="cancel" :class="button('secondary')" autofocus>
           {{ t('Cancel') }}
         </button>
-        <button type="submit" value="confirm" :class="button('destructive')">
+        <button type="submit" value="confirm" :class="button('destructiveSolid')">
           {{ pendingConfirm?.confirmLabel }}
         </button>
       </div>
