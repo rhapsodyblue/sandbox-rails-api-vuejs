@@ -14,6 +14,9 @@
       "Bash(docker compose run --rm --no-deps api bin/bundler-audit *)",
       "Bash(docker compose run --rm api bin/rails db:migrate *)",
       "Bash(docker compose run --rm api bin/rails db:seed *)",
+      "Bash(docker compose run --rm api bin/rails \"tasks:seed*)",
+      "Bash(docker compose run --rm api bin/rails \"users:grant_admin*)",
+      "Bash(docker compose run --rm api bin/rails \"users:revoke_admin*)",
       "Bash(docker compose run --rm --no-deps web pnpm lint*)",
       "Bash(docker compose run --rm --no-deps web pnpm format*)",
       "Bash(docker compose run --rm --no-deps web pnpm type-check *)",
@@ -33,7 +36,8 @@
       "Bash(git commit *)",
       "Bash(git push *)",
       "Bash(curl -s localhost:3013/*)",
-      "Bash(curl -s localhost:3014/*)"
+      "Bash(curl -s localhost:3014/*)",
+      "Bash(curl -s http://localhost:8181/realms/task-app/*)"
     ],
     "ask": [
       "Bash(docker volume rm *)"
