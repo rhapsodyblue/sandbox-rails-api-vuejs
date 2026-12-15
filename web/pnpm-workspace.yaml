@@ -3,3 +3,10 @@
 peerDependencyRules:
   allowedVersions:
     openapi-typescript>typescript: '6'
+
+# Patched versions of dev-only transitive dependencies (@vue/test-utils > js-beautify), as in
+# sandbox-rails-vuejs-inertia, so `pnpm audit` passes. Remove when js-beautify updates.
+overrides:
+  glob@>=13.0.5 <=14.0.5: ^14.0.6
+  minimatch@>=7.0.0 <11.0.1: ^11.0.1
+  minimatch@>=7.4.0 <=11.0.7: ^11.0.8

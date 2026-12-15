@@ -7,7 +7,7 @@
 - Run commands through Docker Compose, never with a host Ruby or Node.js:
   - Rails: `docker compose run --rm --no-deps api <command>` (e.g. `bin/rubocop -a`, `bin/brakeman --no-pager`, `bundle add ...`). Commands that need the development database (`bin/rails db:migrate`) run without `--no-deps`.
   - RSpec: `docker compose run --rm test [rspec args]`; the whole API check: `docker compose run --rm --entrypoint bin/ci test`.
-  - SPA: `docker compose run --rm --no-deps web <command>` (e.g. `pnpm lint`, `pnpm format`, `pnpm type-check`, `pnpm test:run`, `pnpm generate:api`, `pnpm add ...`).
-- After Ruby changes, run `bin/rubocop -a`, `bin/brakeman --no-pager`, and the relevant specs.
-- After SPA changes, run `pnpm format`, `pnpm lint`, `pnpm type-check`, and `pnpm test:run`, and check the screens in the browser (http://localhost:3013) in light and dark mode.
+  - SPA: `docker compose run --rm --no-deps web <command>` (e.g. `pnpm check`, `pnpm format`, `pnpm lint:fix`, `pnpm test:run`, `pnpm generate:api`, `pnpm add ...`).
+- After Ruby changes, run `bin/rubocop -a`, then `bin/ci` in the `test` service.
+- After SPA changes, run `pnpm format`, then `pnpm check`, and check the screens in the browser (http://localhost:3013) in light and dark mode, in Japanese (the browser pane's language) and English.
 - Shared Claude Code settings live in `.claude/settings.json`; personal overrides go in `.claude/settings.local.json` (git-ignored).

@@ -19,7 +19,7 @@ The task management app of the other sandboxes, split into a **Rails API** (`api
 | 0 | Setup: Compose, Rails API skeleton (`/api/health`), Vue SPA shell, API contract, Swagger UI | Done |
 | 1 | Task CRUD API (validation, errors, contract tests with committee-rails) | Done |
 | 2 | Vue CRUD screens on the design system, English and Japanese | Done |
-| 3 | Quality tools (`bin/ci`, `pnpm check`) and documentation | |
+| 3 | Quality tools (`bin/ci`, `pnpm check`) and documentation | Done |
 | 4 | Authentication with Keycloak (keycloak-js in the SPA, JWT verification in Rails) and per-user authorization | |
 
 Out of scope: E2E tests, JSON logs, pre-commit hooks, Dev Container, production Dockerfile and deployment, GitHub Actions.
@@ -31,7 +31,7 @@ Out of scope: E2E tests, JSON logs, pre-commit hooks, Dev Container, production 
   - `api/Dockerfile.dev` is the only image (development and test). There is no production Dockerfile.
   - The application module is `SandboxRailsApiVuejs`, not `Api` (`rails new api` would name it `Api` and clash with the `Api::` controllers).
 - `web/`: Node.js 26 and pnpm 12 (`web/Dockerfile.dev`; keep the pnpm version in sync with `packageManager` in `web/package.json`). Scaffolded with `create-vue` (TypeScript, Vue Router, Vitest, ESLint, Prettier), without oxlint and Vue DevTools. Added: Tailwind CSS v4 (`@tailwindcss/vite`), `@lucide/vue`, `openapi-fetch`, `openapi-typescript`, `prettier-plugin-tailwindcss`. `node_modules` and the pnpm store live in volumes.
-  - `web/pnpm-workspace.yaml` lets `openapi-typescript` (peer `typescript ^5`) run with TypeScript 6.
+  - `web/pnpm-workspace.yaml` lets `openapi-typescript` (peer `typescript ^5`) run with TypeScript 6, and overrides `glob` and `minimatch` (under `@vue/test-utils` > `js-beautify`, dev only) with patched versions so `pnpm audit` passes, as in `sandbox-rails-vuejs-inertia`. Remove each when the dependency updates.
 
 ## Compose services and ports
 
@@ -79,6 +79,7 @@ Ports were chosen to avoid the other sandboxes (web 3000–3012, Postgres 5432�
 - `src/types/api.d.ts` is generated from `openapi/openapi.yaml` by `pnpm generate:api` (do not edit it; Prettier and ESLint ignore it).
 - Tests are Vitest (jsdom) files named `*.test.ts` next to the code they test. `src/testing.ts` mounts the app's routes at a path (`mountAt`); page tests mock `@/lib/api`. jsdom lacks `showModal()`, so the dialog test stubs it.
 - Fonts are the OS's (`system-ui, sans-serif`); do not add font packages.
+- `src/styles/contrast.test.ts` computes the WCAG contrast of the text colors in `theme.css` (hex and `oklch()`) on the surfaces they sit on, in light and dark mode: 4.5:1 for text, 3:1 for the required mark. The primary button's white text is checked against the design system's own figures (4.46:1 at the gradient's light end). Add a pair when a screen puts a token's text on a new surface. It runs in Node, not jsdom: Vitest empties CSS imported with `?raw`.
 
 ### Languages
 
@@ -86,6 +87,12 @@ Ports were chosen to avoid the other sandboxes (web 3000–3012, Postgres 5432�
 - `i18n/messages.ts` is the kmp app's table (Japanese keyed by the English text; its words follow the iOS app) plus this app's own texts (loading, the delete failure). A key missing from the table fails the type check. Every text in components goes through `t(key, values)`, or `tParts(key)` when markup wraps the value ("Status: To do"); English from the API and `lib/` (validation, status labels, error messages) goes through `translateMessage()`, which leaves unknown messages in English. The API stays English.
 - Keys with a note, such as "Edit task (button)", give one English text another Japanese word (編集 for the button, タスクを編集 for the heading), following the design system's wording: Japanese buttons are the verb alone, headings name the object.
 - When adding a text, add its Japanese in the same change, using the kmp table's (iOS app's) word when it has one.
+
+## Quality checks
+
+- API: `bin/ci` (`config/ci.rb`): setup, RuboCop (omakase), bundler-audit, Brakeman, RSpec. Run it in the `test` service.
+- SPA: `pnpm check`: ESLint, the Prettier check, `vue-tsc`, Vitest, `check:api` (regenerates the API types into `node_modules/.cache` and diffs them with `src/types/api.d.ts`), `pnpm audit`, and `vite build`.
+- Both must pass before a commit. There is no CI service and no pre-commit hook (out of scope).
 
 ## API contract
 

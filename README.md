@@ -20,15 +20,29 @@ docker compose up
 | <http://localhost:3014/api/health> | The Rails API directly |
 | <http://localhost:8086> | Swagger UI for `openapi/openapi.yaml` |
 
+PostgreSQL is published on host port 5442 (user `user`, password `password`).
+
+To stop everything: `docker compose down` (keeps the database and the installed gems and packages, which live in volumes).
+
+## Database
+
+The `api` service runs `bin/setup` on start, which installs gems and creates and migrates the development database (`db:prepare`). After adding a migration:
+
+```sh
+docker compose run --rm api bin/rails db:migrate
+```
+
 Add the sample tasks (safe to run more than once):
 
 ```sh
 docker compose run --rm api bin/rails db:seed
 ```
 
-PostgreSQL is published on host port 5442 (user `user`, password `password`).
+The test database (`sandbox_rails_api_vuejs_test`) is prepared by the `test` service on each run.
 
-The `api` service installs gems and prepares the database on start; the `web` service installs packages. After editing the `Gemfile`, or to add a package:
+## Dependencies
+
+The `web` service installs packages on start. After editing the `Gemfile`, or to add a package:
 
 ```sh
 docker compose run --rm --no-deps api bundle install
@@ -60,26 +74,29 @@ To see the screens in the other language, change the browser's preferred languag
 
 ## Code quality
 
-API: RuboCop, Brakeman, bundler-audit, and all of them with RSpec (`bin/ci`):
+Run everything before committing. API: RuboCop, bundler-audit, Brakeman, and RSpec (`bin/ci`, in the `test` service so the specs use the test database):
 
 ```sh
-docker compose run --rm --no-deps api bin/rubocop -a
-docker compose run --rm --no-deps api bin/brakeman --no-pager
 docker compose run --rm --entrypoint bin/ci test
 ```
 
-SPA: ESLint, Prettier, type checking (`vue-tsc`), and the production build:
+SPA: ESLint, the Prettier check, type checking (`vue-tsc`), Vitest, the generated API types against the contract, `pnpm audit`, and the production build (`pnpm check`):
 
 ```sh
-docker compose run --rm --no-deps web pnpm lint
+docker compose run --rm --no-deps web pnpm check
+```
+
+To fix style issues:
+
+```sh
+docker compose run --rm --no-deps api bin/rubocop -a
+docker compose run --rm --no-deps web pnpm lint:fix
 docker compose run --rm --no-deps web pnpm format
-docker compose run --rm --no-deps web pnpm type-check
-docker compose run --rm --no-deps web pnpm build
 ```
 
 ## API contract
 
-`openapi/openapi.yaml` is the API contract. The request specs check every response against it (committee-rails). After changing it, regenerate the SPA's types:
+`openapi/openapi.yaml` is the API contract. The request specs check every response against it (committee-rails). After changing it, regenerate the SPA's types and commit them (`pnpm check` fails while they differ from the contract):
 
 ```sh
 docker compose run --rm --no-deps web pnpm generate:api

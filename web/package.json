@@ -14,7 +14,9 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "generate:api": "openapi-typescript ../openapi/openapi.yaml -o src/types/api.d.ts"
+    "generate:api": "openapi-typescript ../openapi/openapi.yaml -o src/types/api.d.ts",
+    "check:api": "openapi-typescript ../openapi/openapi.yaml -o node_modules/.cache/api.d.ts && diff -u src/types/api.d.ts node_modules/.cache/api.d.ts",
+    "check": "pnpm lint && pnpm format:check && pnpm type-check && pnpm test:run && pnpm check:api && pnpm audit && pnpm build"
   },
   "dependencies": {
     "@lucide/vue": "^1.91.0",
