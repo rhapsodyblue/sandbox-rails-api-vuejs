@@ -22,9 +22,12 @@ const BUTTON_VARIANTS = {
     'border-transparent bg-linear-105/srgb font-semibold from-primary-gradient-start to-primary-gradient-end to-60% text-primary-gradient-foreground hover:to-primary-gradient-end-hover active:to-primary-gradient-end-hover',
   outline: 'border-border bg-background font-semibold text-foreground hover:bg-muted',
   ghost: 'border-transparent font-medium hover:bg-muted hover:text-foreground',
-  /** A filled neutral button (the confirm dialog's Cancel): the text color at 10%, in both modes. */
-  secondary:
-    'border-transparent bg-foreground/10 font-semibold text-foreground hover:bg-foreground/15',
+  /**
+   * The design system's tonal button, Android's Tonal (the confirm dialog's Cancel): the light blue `secondary`
+   * with its text color, which hover lays over it at 8% like Material 3's state layer.
+   */
+  tonal:
+    'border-transparent bg-secondary font-semibold text-secondary-foreground hover:bg-[color-mix(in_srgb,var(--secondary-foreground)_8%,var(--secondary))]',
   /** The solid red of deleting (the detail page's and the confirm dialog's Delete), white text. */
   destructiveSolid:
     'border-transparent bg-destructive-solid font-semibold text-destructive-solid-foreground hover:bg-destructive-solid-hover focus-visible:border-destructive-solid focus-visible:ring-destructive-solid/40',

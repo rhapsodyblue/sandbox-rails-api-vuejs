@@ -8,7 +8,7 @@ import { button } from '@/lib/ui'
 // The confirmation dialog of requestConfirm() (lib/confirm.ts), mounted once in AppLayout.
 // Ported from sandbox-rails-vuejs-inertia. Styled after Todoist's delete dialog for legibility,
 // in dark mode especially: a bold title, the message in the text color rather than muted gray, a
-// filled Cancel, a solid red Delete, no footer band, and no focus outline around the dialog itself
+// tonal Cancel, a solid red Delete, no footer band, and no focus outline around the dialog itself
 // (the focused button shows its ring). A click on the backdrop cancels: the padding sits on the
 // form, so a click whose target is the <dialog> itself landed outside the box.
 const dialog = ref<HTMLDialogElement>()
@@ -55,7 +55,7 @@ function onClick(event: MouseEvent) {
         <button
           type="submit"
           value="cancel"
-          :class="button('secondary', 'lg')"
+          :class="button('tonal', 'lg')"
           class="min-w-20"
           autofocus
         >
