@@ -12,7 +12,7 @@ describe('StatusBadge', () => {
 
     expect(wrapper.text()).toBe('Status: In progress')
     expect(wrapper.find('.sr-only').text()).toBe('Status:')
-    expect(wrapper.classes()).toContain('bg-warning-bg')
+    expect(wrapper.classes()).toContain('bg-attention-bg')
   })
 
   it('is Japanese in Japanese', () => {

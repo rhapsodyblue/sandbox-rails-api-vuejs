@@ -87,7 +87,7 @@ const PAIRS: [string, string, string][] = [
   ['sidebar-foreground', 'sidebar', 'the nav'],
   ['sidebar-accent-foreground', 'sidebar-accent', 'the current nav item'],
   ['neutral-fg', 'neutral-bg', 'the To do badge'],
-  ['warning-fg', 'warning-bg', 'the In progress badge'],
+  ['attention-fg', 'attention-bg', 'the In progress badge'],
   ['success-fg', 'success-bg', 'the Done badge'],
 ]
 
