@@ -91,10 +91,10 @@
   --destructive: #b4423e;
   /* This app's addition: the confirm dialog's solid red button (white text), like Todoist's. Dark
      mode needs its own red: the design system's light pink --destructive cannot carry white text. */
-  --destructive-solid: #b4423e;
+  --destructive-solid: #c94a42;
   /* Clearly lighter on hover, like Todoist's: 3:1 or more with the white text (a passing state of
      a bold label that reads 4.5:1 or more at rest). */
-  --destructive-solid-hover: #d9534a;
+  --destructive-solid-hover: #e0574d;
   --destructive-solid-foreground: #ffffff;
   --border: #e2e8ee;
   --input: #cbd5df;

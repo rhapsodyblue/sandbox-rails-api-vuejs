@@ -43,4 +43,17 @@ describe('ConfirmDialog', () => {
   it('resolves false for Cancel', async () => {
     expect(await answer('cancel')).toBe(false)
   })
+
+  it('cancels on a click outside the box (on the backdrop)', async () => {
+    const wrapper = mount(ConfirmDialog, { attachTo: document.body })
+    const answered = requestConfirm(options)
+    await nextTick()
+
+    await wrapper.find('form').trigger('click')
+    expect((wrapper.find('dialog').element as HTMLDialogElement).open).toBe(true)
+
+    await wrapper.find('dialog').trigger('click')
+    expect(await answered).toBe(false)
+    wrapper.unmount()
+  })
 })
