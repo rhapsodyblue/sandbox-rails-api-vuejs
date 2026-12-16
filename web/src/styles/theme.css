@@ -110,19 +110,20 @@
   --ring-card: 0 0 0 1px rgba(15, 29, 42, 0.1);
   --shadow-1: 0 0 0 1px rgba(15, 29, 42, 0.1), 0 4px 12px -2px rgba(0, 0, 0, 0.1);
   --shadow-2: 0 0 0 1px rgba(15, 29, 42, 0.1), 0 16px 32px -8px rgba(0, 0, 0, 0.16);
-  --neutral-bg: #eef1f4;
-  --neutral-fg: #4d5b69;
-  --warning-bg: oklch(98% 0.016 73.684);
-  --warning-fg: oklch(55.3% 0.195 38.402);
-  --success-bg: oklch(97.9% 0.021 166.113);
-  --success-fg: oklch(50.8% 0.118 165.612);
+  --neutral-bg: #e2e8f0;
+  --neutral-fg: #334155;
+  --warning-bg: oklch(92.4% 0.065 83);
+  --warning-fg: oklch(47% 0.157 37.304);
+  --success-bg: oklch(90.5% 0.093 164.15);
+  --success-fg: oklch(43.2% 0.095 166.913);
   --required: oklch(58.6% 0.253 17.585);
   --radius: 0.625rem;
 }
 
 /* The design system's `.dark` theme: neutral grays, lighter the higher a surface sits. This app
    brightens its text for legibility, like Todoist: the text colors #e6e6e6 → #f5f5f5, muted text
-   #a3a3a3 → #b8b8b8, and the gray (To do) badge #b0b0b0 on #2e2e2e → #e0e0e0 on #3d3d3d. */
+   #a3a3a3 → #b8b8b8. The status badges (both themes) have stronger fills and text than the design
+   system's pale ones, so they read at a glance: see the light values above and these. */
 :root.dark {
   color-scheme: dark;
   --background: #1f1f1f;
@@ -156,12 +157,12 @@
   --ring-card: 0 0 0 1px rgba(255, 255, 255, 0.1);
   --shadow-1: 0 0 0 1px rgba(255, 255, 255, 0.1);
   --shadow-2: 0 0 0 1px rgba(255, 255, 255, 0.1);
-  --neutral-bg: #3d3d3d;
-  --neutral-fg: #e0e0e0;
-  --warning-bg: oklch(28% 0.06 50);
-  --warning-fg: oklch(82% 0.13 70);
-  --success-bg: oklch(27% 0.05 166);
-  --success-fg: oklch(82% 0.12 166);
+  --neutral-bg: #474747;
+  --neutral-fg: #f0f0f0;
+  --warning-bg: oklch(38% 0.09 50);
+  --warning-fg: oklch(90.5% 0.11 80);
+  --success-bg: oklch(37% 0.075 166);
+  --success-fg: oklch(90.5% 0.1 166);
   --required: oklch(72% 0.19 17);
 }
 

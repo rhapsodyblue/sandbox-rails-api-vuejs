@@ -6,7 +6,8 @@ import type { TaskStatus } from '@/lib/api'
 import { STATUS_LABELS } from '@/lib/task'
 
 // The status's label, read out as "Status: To do" (Task Manager design system). Colors are the
-// design system's badge variants: neutral, warning, success.
+// design system's badge variants: neutral, warning, success, with this app's stronger colors
+// (theme.css) and a roomier 24px × 10px padding instead of 20px × 8px.
 const props = defineProps<{ status: TaskStatus }>()
 
 const COLORS: Record<TaskStatus, string> = {
@@ -21,7 +22,7 @@ const label = computed(() => translateMessage(STATUS_LABELS[props.status]))
 
 <template>
   <span
-    class="inline-flex h-5 w-fit shrink-0 items-center justify-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap"
+    class="inline-flex h-6 w-fit shrink-0 items-center justify-center rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap"
     :class="COLORS[props.status]"
   >
     <!-- No whitespace between the parts: "Status: " already ends in one. -->
