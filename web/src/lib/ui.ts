@@ -37,8 +37,8 @@ const BUTTON_SIZES = {
   /** 36px (form buttons, the error pages' buttons). */
   lg: 'h-9 justify-center gap-1.5 px-2.5 text-sm',
   icon: 'size-8 justify-center',
-  /** The confirm dialog's buttons: 40px tall, roomier padding, and a smaller radius (6px) than the default. */
-  dialog: 'h-10 min-w-20 justify-center gap-1.5 rounded-sm px-5 text-sm',
+  /** The confirm dialog's buttons: 36px tall, roomier padding, and a smaller radius (6px) than the default. */
+  dialog: 'h-9 min-w-20 justify-center gap-1.5 rounded-sm px-5 text-sm',
   /** Full width, left aligned (the sidebar's Sign out). */
   block: 'h-8 w-full justify-start gap-1.5 px-2.5 text-sm',
 }
