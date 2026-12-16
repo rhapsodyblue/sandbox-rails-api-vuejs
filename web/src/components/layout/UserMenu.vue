@@ -2,11 +2,12 @@
 import { LogOut } from '@lucide/vue'
 import { computed, shallowRef } from 'vue'
 
+import ThemeSwitcher from '@/components/layout/ThemeSwitcher.vue'
 import { t, tParts } from '@/i18n/messages'
 import { type AuthClient, authClient } from '@/lib/auth'
 import { button } from '@/lib/ui'
 
-// The sidebar's account section: "Signed in as alice (admin)" and Sign out (ghost, not red, like
+// The sidebar's account section: the theme choice, "Signed in as alice (admin)", and Sign out (ghost, not red, like
 // the kmp web app). `admin` comes from the API (`GET /api/me`): the role is in its database.
 const props = withDefaults(
   defineProps<{
@@ -34,6 +35,7 @@ async function signOut() {
 
 <template>
   <div class="mt-8 border-t border-sidebar-border pt-3 md:absolute md:inset-x-3 md:bottom-4">
+    <ThemeSwitcher class="mb-3" />
     <p class="mx-2 mb-2 truncate text-xs text-muted-foreground">
       {{ parts[0] }}<span class="font-medium">{{ username }}</span
       >{{ parts[1] }}

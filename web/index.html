@@ -6,6 +6,17 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Task Manager</title>
+    <script>
+      // Applies the saved theme before the first paint, so a dark choice never flashes light while
+      // the app loads. Keep in step with src/lib/theme.ts (key "theme": "system" | "light" | "dark").
+      try {
+        const choice = localStorage.getItem('theme')
+        const dark =
+          choice === 'dark' ||
+          (choice !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.classList.toggle('dark', dark)
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="app"></div>

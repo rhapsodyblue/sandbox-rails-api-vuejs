@@ -20,14 +20,15 @@ describe('UserMenu', () => {
     })
 
     expect(wrapper.find('p').text()).toBe('alice でサインイン中（管理者）')
-    expect(wrapper.find('button').text()).toBe('サインアウト')
+    expect(wrapper.find('button:not([role=radio])').text()).toBe('サインアウト')
+    expect(wrapper.find('[role=radiogroup]').attributes('aria-label')).toBe('テーマ')
   })
 
   it('signs out', async () => {
     const logout = vi.fn().mockResolvedValue(undefined)
     const wrapper = mount(UserMenu, { props: { username: 'alice', auth: { logout } } })
 
-    await wrapper.find('button').trigger('click')
+    await wrapper.find('button:not([role=radio])').trigger('click')
 
     expect(logout).toHaveBeenCalledOnce()
   })

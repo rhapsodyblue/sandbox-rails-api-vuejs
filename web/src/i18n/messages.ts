@@ -31,6 +31,11 @@ const ja = {
   'Signed in as {email}': '{email} でサインイン中',
   'Signed in as {email} (admin)': '{email} でサインイン中（管理者）',
   'Sign out': 'サインアウト',
+  // The theme choice in the sidebar (this app's own)
+  Theme: 'テーマ',
+  System: 'システム',
+  Light: 'ライト',
+  Dark: 'ダーク',
   // This app's user menu: Keycloak usernames rather than the kmp app's email addresses.
   'Signed in as {username}': '{username} でサインイン中',
   'Signed in as {username} (admin)': '{username} でサインイン中（管理者）',

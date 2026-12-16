@@ -1,6 +1,6 @@
 # sandbox-rails-api-vuejs
 
-Task management app with a Rails 8.1 JSON API (`api/`) and a Vue 3 single-page app (`web/`, TypeScript, Vite, Vue Router, Tailwind CSS v4), backed by PostgreSQL. It has the same features as `sandbox-rails-vuejs-inertia`, with sign-in through Keycloak: each user sees their own tasks, and admins see everyone's. Its look follows the personal design system (Claude Design). The screens are in English and Japanese, following the browser's language. See `AGENTS.md` for how the code is organized.
+Task management app with a Rails 8.1 JSON API (`api/`) and a Vue 3 single-page app (`web/`, TypeScript, Vite, Vue Router, Tailwind CSS v4), backed by PostgreSQL. It has the same features as `sandbox-rails-vuejs-inertia`, with sign-in through Keycloak: each user sees their own tasks, and admins see everyone's. Its look follows the personal design system (Claude Design). The screens are in English and Japanese, following the browser's language, in a light or dark theme chosen in the sidebar (System, Light, or Dark). See `AGENTS.md` for how the code is organized.
 
 ## Requirements
 
@@ -92,6 +92,8 @@ docker compose run --rm --no-deps web pnpm test:run
 ```
 
 To see the screens in the other language, change the browser's preferred language (Japanese or English) and reload.
+
+To switch the theme, use System / Light / Dark at the bottom of the sidebar (above Sign out). The choice is saved in the browser (`localStorage`); System follows the OS. Keycloak's sign-in page always follows the OS setting.
 
 ## Code quality
 

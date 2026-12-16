@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 type RGB = [number, number, number]
 
 const css = readFileSync(new URL('./theme.css', import.meta.url), 'utf8')
-const darkStart = css.indexOf('@media (prefers-color-scheme: dark)')
+const darkStart = css.indexOf(':root.dark {')
 
 /** The custom properties set in a block of theme.css. */
 function tokens(block: string): Record<string, string> {
