@@ -11,7 +11,7 @@ import { authClient } from '@/lib/auth'
 import { APP_NAME } from '@/lib/title'
 
 // The design system's AppShell: a 256px sidebar from 768px up, a top bar below that, with the
-// signed-in user and Log out. The username shows from the token at once; whether the user is an
+// account menu (the theme choice and Log out) at the bottom of the sidebar or the right of the top bar. The username shows from the token at once; whether the user is an
 // admin comes from the API.
 const username = authClient.getUsername()
 const { data: me } = useAsyncData(getMe)
@@ -29,7 +29,7 @@ const { data: me } = useAsyncData(getMe)
         <AppMark />
         <span>{{ APP_NAME }}</span>
       </RouterLink>
-      <nav class="mt-6 max-md:absolute max-md:top-2.5 max-md:right-4 max-md:mt-0">
+      <nav class="mt-6 max-md:absolute max-md:top-2.5 max-md:right-15 max-md:mt-0">
         <!-- Tasks is the only section, so it is current on every page in this layout (like the kmp
              web app), not only on the list as RouterLink would mark it. -->
         <RouterLink v-slot="{ href, navigate }" to="/" custom>

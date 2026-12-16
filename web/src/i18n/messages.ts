@@ -39,6 +39,7 @@ const ja = {
   // This app's user menu: Keycloak usernames rather than the kmp app's email addresses.
   'Logged in as {username}': '{username} でログイン中',
   'Logged in as {username} (admin)': '{username} でログイン中（管理者）',
+  'Account menu': 'アカウントメニュー',
   // Deleting
   Delete: '削除',
   'Delete {title}': '{title}を削除',

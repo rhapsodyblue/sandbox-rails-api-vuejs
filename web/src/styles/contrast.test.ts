@@ -76,6 +76,8 @@ const PAIRS: [string, string, string][] = [
   ['brand', 'sidebar', 'the app name'],
   ['muted-foreground', 'background', 'subtitles, the back link'],
   ['muted-foreground', 'card', 'descriptions, the empty state'],
+  ['muted-foreground', 'popover', 'the account menu’s user line and theme label'],
+  ['secondary-foreground', 'secondary', 'the account avatar’s initial'],
   ['popover-foreground', 'popover', 'the dialog’s message'],
   ['destructive-solid-foreground', 'destructive-solid', 'the Delete buttons'],
   ['destructive', 'background', 'field errors'],

@@ -64,7 +64,7 @@
 }
 
 /* Depth (the design system's three levels): --ring-card (level 0: cards, alerts, the sign-in card),
-   --shadow-1 (level 1: menus; unused so far), --shadow-2 (level 2: dialogs, over the --overlay
+   --shadow-1 (level 1: menus, the account menu), --shadow-2 (level 2: dialogs, over the --overlay
    backdrop). Use them as `shadow-(--ring-card)`. In dark mode the surfaces get lighter instead of
    casting shadows. */
 :root {

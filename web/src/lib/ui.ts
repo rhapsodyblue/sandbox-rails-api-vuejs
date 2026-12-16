@@ -42,6 +42,20 @@ const BUTTON_SIZES = {
   block: 'h-8 w-full justify-start gap-1.5 px-2.5 text-sm',
 }
 
+/**
+ * The sidebar's account button (like Todoist's): the avatar, the username, and a chevron, filled while its menu is
+ * open. Below 768px it is the avatar alone, in the top bar.
+ */
+export const ACCOUNT_BUTTON =
+  'flex h-10 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-sm font-medium text-sidebar-foreground transition-colors outline-none hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-expanded:bg-sidebar-accent aria-expanded:text-sidebar-accent-foreground max-md:size-8 max-md:justify-center max-md:p-0'
+
+/** The user's initial in a light blue circle (`secondary`, like the error pages' icon). */
+export const AVATAR =
+  'grid size-6 shrink-0 place-items-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground uppercase'
+
+/** A menu that floats over the page (the account menu): `popover`, 10px radius, the level 1 shadow. */
+export const MENU_PANEL = 'rounded-lg bg-popover p-1.5 text-popover-foreground shadow-(--shadow-1)'
+
 export type ButtonVariant = keyof typeof BUTTON_VARIANTS
 export type ButtonSize = keyof typeof BUTTON_SIZES
 
