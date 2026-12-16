@@ -20,6 +20,6 @@ describe('StatusBadge', () => {
     const wrapper = mount(StatusBadge, { props: { status: 'DONE' } })
 
     expect(wrapper.text()).toBe('状態: 完了')
-    expect(wrapper.classes()).toContain('bg-success-bg')
+    expect(wrapper.classes()).toContain('bg-positive-bg')
   })
 })

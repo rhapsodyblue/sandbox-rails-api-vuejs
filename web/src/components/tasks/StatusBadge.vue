@@ -6,14 +6,14 @@ import type { TaskStatus } from '@/lib/api'
 import { STATUS_LABELS } from '@/lib/task'
 
 // The status's label, read out as "Status: To do" (Task Manager design system). Colors are the
-// design system's badge variants: neutral, attention, success, with this app's stronger colors
+// design system's badge variants: neutral, attention, positive, with this app's stronger colors
 // (theme.css) and a roomier 24px × 10px padding instead of 20px × 8px.
 const props = defineProps<{ status: TaskStatus }>()
 
 const COLORS: Record<TaskStatus, string> = {
   TODO: 'bg-neutral-bg text-neutral-fg',
   IN_PROGRESS: 'bg-attention-bg text-attention-fg',
-  DONE: 'bg-success-bg text-success-fg',
+  DONE: 'bg-positive-bg text-positive-fg',
 }
 
 const parts = computed(() => tParts('Status: {status}'))

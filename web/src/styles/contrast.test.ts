@@ -88,7 +88,7 @@ const PAIRS: [string, string, string][] = [
   ['sidebar-accent-foreground', 'sidebar-accent', 'the current nav item'],
   ['neutral-fg', 'neutral-bg', 'the To do badge'],
   ['attention-fg', 'attention-bg', 'the In progress badge'],
-  ['success-fg', 'success-bg', 'the Done badge'],
+  ['positive-fg', 'positive-bg', 'the Done badge'],
 ]
 
 describe.each(Object.entries(themes))('%s theme', (_, theme) => {
