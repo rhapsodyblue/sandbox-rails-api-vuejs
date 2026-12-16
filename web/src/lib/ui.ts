@@ -38,7 +38,7 @@ const BUTTON_SIZES = {
   /** 36px (the list's and the empty state's New task, the action buttons of the detail page, the form, and the confirm dialog; the error pages' buttons). */
   lg: 'h-9 justify-center gap-1.5 px-5 text-sm',
   icon: 'size-8 justify-center',
-  /** Full width, left aligned (the sidebar's Log out), with the nav links' padding so its icon lines up. */
+  /** Full width, left aligned (the account menu's Log out), with the nav links' padding so its icon lines up. */
   block: 'h-8 w-full justify-start gap-1.5 px-2.5 text-sm',
 }
 
