@@ -6,6 +6,7 @@ import { routeLocationKey } from 'vue-router'
 import ThemeSwitcher from '@/components/layout/ThemeSwitcher.vue'
 import { t, tParts } from '@/i18n/messages'
 import { type AuthClient, authClient } from '@/lib/auth'
+import { sidebarCollapsed } from '@/lib/sidebar'
 import { ACCOUNT_BUTTON, AVATAR, button, MENU_PANEL } from '@/lib/ui'
 
 // The sidebar's account menu, like Todoist's: a button with the avatar and the username at the
@@ -56,6 +57,11 @@ watch(
   () => route?.fullPath,
   () => (open.value = false),
 )
+
+// Closing the sidebar hides the menu with it.
+watch(sidebarCollapsed, (collapsed) => {
+  if (collapsed) open.value = false
+})
 
 async function signOut() {
   open.value = false

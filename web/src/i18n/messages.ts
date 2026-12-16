@@ -40,6 +40,10 @@ const ja = {
   'Logged in as {username}': '{username} でログイン中',
   'Logged in as {username} (admin)': '{username} でログイン中（管理者）',
   'Account menu': 'アカウントメニュー',
+  // The sidebar's toggle and its resizable edge (this app's own)
+  'Close sidebar': 'サイドバーを閉じる',
+  'Open sidebar': 'サイドバーを開く',
+  'Sidebar width': 'サイドバーの幅',
   // Deleting
   Delete: '削除',
   'Delete {title}': '{title}を削除',

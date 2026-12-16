@@ -16,6 +16,16 @@
           (choice !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
         document.documentElement.classList.toggle('dark', dark)
       } catch {}
+      // Applies the saved sidebar state (from 768px up) the same way, so a closed or resized
+      // sidebar does not jump. Keep in step with src/lib/sidebar.ts (key "sidebar": "collapsed";
+      // key "sidebar-width": 200 to 400).
+      try {
+        if (localStorage.getItem('sidebar') === 'collapsed')
+          document.documentElement.classList.add('sidebar-collapsed')
+        const width = Number(localStorage.getItem('sidebar-width') ?? NaN)
+        if (width >= 200 && width <= 400)
+          document.documentElement.style.setProperty('--sidebar-width', Math.round(width) + 'px')
+      } catch {}
     </script>
   </head>
   <body>

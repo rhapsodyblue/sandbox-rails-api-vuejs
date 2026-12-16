@@ -95,6 +95,8 @@ To see the screens in the other language, change the browser's preferred languag
 
 To switch the theme, open the account menu (your name at the bottom of the sidebar, or your initial at the top right on a narrow screen) and choose System / Light / Dark. The choice is saved in the browser (`localStorage`); System follows the OS. Keycloak's sign-in page always follows the OS setting.
 
+On a screen 768px or wider, the button at the top right of the sidebar (or Ctrl+B, ⌘B on a Mac) hides the sidebar, and the button that then shows at the top left brings it back. Drag the sidebar's right edge to make it 200–400px wide (double-click the edge for the default 256px; with the keyboard, Tab to the edge and use ← → / Home / End). Both are saved in the browser too.
+
 ## Code quality
 
 Run everything before committing. API: RuboCop, bundler-audit, Brakeman, and RSpec (`bin/ci`, in the `test` service so the specs use the test database):
