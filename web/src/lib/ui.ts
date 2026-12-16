@@ -38,7 +38,7 @@ const BUTTON_SIZES = {
   /** 28px. */
   sm: 'h-7 justify-center gap-1 px-4 text-[0.8rem] [&_svg]:size-3.5',
   default: 'h-8 justify-center gap-1.5 px-5 text-sm',
-  /** 36px (the action buttons of the detail page, the form, and the confirm dialog; the error pages' buttons). */
+  /** 36px (the list's New task, the action buttons of the detail page, the form, and the confirm dialog; the error pages' buttons). */
   lg: 'h-9 justify-center gap-1.5 px-5 text-sm',
   icon: 'size-8 justify-center',
   /** Full width, left aligned (the sidebar's Sign out), with the nav links' padding so its icon lines up. */

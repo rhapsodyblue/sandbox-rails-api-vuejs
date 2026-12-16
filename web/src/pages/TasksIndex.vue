@@ -42,7 +42,7 @@ async function remove(task: Task) {
         <h1 class="mb-1 text-2xl font-semibold tracking-tight text-brand">{{ t('Tasks') }}</h1>
         <p class="m-0 text-sm text-muted-foreground">{{ t('Create and manage your tasks.') }}</p>
       </div>
-      <RouterLink to="/tasks/new" :class="button()">
+      <RouterLink to="/tasks/new" :class="button('default', 'lg')">
         <Plus :size="16" aria-hidden="true" />
         {{ t('New task (button)') }}
       </RouterLink>
