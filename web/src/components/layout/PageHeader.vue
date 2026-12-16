@@ -5,7 +5,7 @@ defineProps<{ title: string; subtitle: string }>()
 </script>
 
 <template>
-  <div class="mb-5">
+  <div class="mb-6">
     <h1 class="text-2xl font-semibold tracking-tight text-brand">{{ title }}</h1>
     <p class="mt-1 text-sm text-muted-foreground">{{ subtitle }}</p>
   </div>

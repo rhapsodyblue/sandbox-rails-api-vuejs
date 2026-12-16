@@ -12,7 +12,7 @@ withDefaults(defineProps<{ lines?: number }>(), { lines: 3 })
       v-for="line in lines"
       :key="line"
       aria-hidden="true"
-      class="h-4 animate-pulse rounded-md bg-muted motion-reduce:animate-none"
+      class="h-4 animate-pulse rounded-md bg-border motion-reduce:animate-none"
       :class="line === lines ? 'w-2/5' : 'w-full'"
     />
   </div>
