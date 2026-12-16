@@ -32,7 +32,9 @@ async function onClick() {
 <template>
   <button
     type="button"
-    :class="variant === 'icon' ? button('ghost', 'icon') : `${button('destructiveSolid')} min-w-20`"
+    :class="
+      variant === 'icon' ? button('ghost', 'icon') : `${button('destructiveSolid', 'lg')} min-w-20`
+    "
     :aria-label="t('Delete {title}', { title: task.title })"
     :disabled="disabled"
     @click="onClick"
