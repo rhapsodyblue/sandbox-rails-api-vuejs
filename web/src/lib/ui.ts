@@ -5,7 +5,7 @@
 // Tailwind scans this file, so every class appears here as a full literal.
 
 const BUTTON_BASE =
-  'inline-flex shrink-0 cursor-pointer items-center rounded-lg border bg-clip-padding whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0'
+  'inline-flex shrink-0 cursor-pointer items-center rounded-sm border bg-clip-padding whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0'
 
 const FIELD =
   'w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 text-sm font-normal text-foreground transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20'
@@ -30,16 +30,18 @@ const BUTTON_VARIANTS = {
     'border-transparent bg-destructive-solid font-semibold text-destructive-solid-foreground hover:bg-destructive-solid-hover focus-visible:border-destructive-solid focus-visible:ring-destructive-solid/40',
 }
 
+/**
+ * Every button has a 6px radius (`rounded-sm`, in the base classes) and roomier side padding than the design
+ * system's buttons (20px, 16px for `sm`), first tried on the confirm dialog's buttons.
+ */
 const BUTTON_SIZES = {
   /** 28px. */
-  sm: 'h-7 justify-center gap-1 rounded-md px-2.5 text-[0.8rem] [&_svg]:size-3.5',
-  default: 'h-8 justify-center gap-1.5 px-2.5 text-sm',
-  /** 36px (form buttons, the error pages' buttons). */
-  lg: 'h-9 justify-center gap-1.5 px-2.5 text-sm',
+  sm: 'h-7 justify-center gap-1 px-4 text-[0.8rem] [&_svg]:size-3.5',
+  default: 'h-8 justify-center gap-1.5 px-5 text-sm',
+  /** 36px (form buttons, the confirm dialog's buttons, the error pages' buttons). */
+  lg: 'h-9 justify-center gap-1.5 px-5 text-sm',
   icon: 'size-8 justify-center',
-  /** The confirm dialog's buttons: 36px tall, roomier padding, and a smaller radius (6px) than the default. */
-  dialog: 'h-9 min-w-20 justify-center gap-1.5 rounded-sm px-5 text-sm',
-  /** Full width, left aligned (the sidebar's Sign out). */
+  /** Full width, left aligned (the sidebar's Sign out), with the nav links' padding so its icon lines up. */
   block: 'h-8 w-full justify-start gap-1.5 px-2.5 text-sm',
 }
 

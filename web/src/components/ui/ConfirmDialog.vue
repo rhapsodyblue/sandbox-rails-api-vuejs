@@ -52,10 +52,21 @@ function onClick(event: MouseEvent) {
         </p>
       </div>
       <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <button type="submit" value="cancel" :class="button('secondary', 'dialog')" autofocus>
+        <button
+          type="submit"
+          value="cancel"
+          :class="button('secondary', 'lg')"
+          class="min-w-20"
+          autofocus
+        >
           {{ t('Cancel') }}
         </button>
-        <button type="submit" value="confirm" :class="button('destructiveSolid', 'dialog')">
+        <button
+          type="submit"
+          value="confirm"
+          :class="button('destructiveSolid', 'lg')"
+          class="min-w-20"
+        >
           {{ pendingConfirm?.confirmLabel }}
         </button>
       </div>
