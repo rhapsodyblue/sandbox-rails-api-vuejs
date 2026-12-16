@@ -93,7 +93,7 @@ docker compose run --rm --no-deps web pnpm test:run
 
 To see the screens in the other language, change the browser's preferred language (Japanese or English) and reload.
 
-To switch the theme, use System / Light / Dark at the bottom of the sidebar (above Sign out). The choice is saved in the browser (`localStorage`); System follows the OS. Keycloak's sign-in page always follows the OS setting.
+To switch the theme, use System / Light / Dark at the bottom of the sidebar (above Log out). The choice is saved in the browser (`localStorage`); System follows the OS. Keycloak's sign-in page always follows the OS setting.
 
 ## Code quality
 

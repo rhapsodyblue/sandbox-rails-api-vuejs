@@ -25,7 +25,7 @@ describe('SignIn', () => {
   it('goes to Keycloak and back to the page it came from', async () => {
     const { wrapper, auth } = await mountSignIn('/sign-in?returnTo=/tasks/1')
 
-    expect(wrapper.find('h1').text()).toBe('Sign in to Task Manager')
+    expect(wrapper.find('h1').text()).toBe('Log in to Task Manager')
     expect(wrapper.find('[role=alert]').exists()).toBe(false)
     await wrapper.find('button').trigger('click')
 
@@ -45,9 +45,9 @@ describe('SignIn', () => {
     const { wrapper } = await mountSignIn('/sign-in?reason=expired')
 
     expect(wrapper.find('[role=alert]').text()).toBe(
-      'セッションの有効期限が切れました。もう一度サインインしてください。',
+      'セッションの有効期限が切れました。もう一度ログインしてください。',
     )
-    expect(wrapper.find('button').text()).toBe('サインイン')
+    expect(wrapper.find('button').text()).toBe('ログイン')
   })
 
   it('says so when Keycloak cannot be reached', async () => {
@@ -58,7 +58,7 @@ describe('SignIn', () => {
     await flushPromises()
 
     expect(wrapper.find('[role=alert]').text()).toBe(
-      'Could not reach the sign-in service. Please try again later.',
+      'Could not reach the login service. Please try again later.',
     )
   })
 

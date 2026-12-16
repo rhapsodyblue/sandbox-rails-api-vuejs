@@ -10,7 +10,7 @@ describe('UserMenu', () => {
   it('shows who is signed in', () => {
     const wrapper = mount(UserMenu, { props: { username: 'alice', auth: { logout: vi.fn() } } })
 
-    expect(wrapper.find('p').text()).toBe('Signed in as alice')
+    expect(wrapper.find('p').text()).toBe('Logged in as alice')
   })
 
   it('marks admins, in Japanese in Japanese', () => {
@@ -19,8 +19,8 @@ describe('UserMenu', () => {
       props: { username: 'alice', admin: true, auth: { logout: vi.fn() } },
     })
 
-    expect(wrapper.find('p').text()).toBe('alice でサインイン中（管理者）')
-    expect(wrapper.find('button:not([role=radio])').text()).toBe('サインアウト')
+    expect(wrapper.find('p').text()).toBe('alice でログイン中（管理者）')
+    expect(wrapper.find('button:not([role=radio])').text()).toBe('ログアウト')
     expect(wrapper.find('[role=radiogroup]').attributes('aria-label')).toBe('テーマ')
   })
 

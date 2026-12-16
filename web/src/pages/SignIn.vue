@@ -12,14 +12,14 @@ import { usePageTitle } from '@/lib/title'
 import { button } from '@/lib/ui'
 
 // `/sign-in`, without the sidebar: the design system's SignInCard (from the kmp web app's login
-// page). "Sign in" goes to Keycloak, which shows the form and comes back to `returnTo`.
+// page). "Log in" goes to Keycloak, which shows the form and comes back to `returnTo`.
 const props = withDefaults(
   defineProps<{ auth?: Pick<AuthClient, 'isAuthenticated' | 'login'> }>(),
   {
     auth: () => authClient,
   },
 )
-usePageTitle(() => t('Sign in'))
+usePageTitle(() => t('Log in'))
 
 const route = useRoute()
 const router = useRouter()
@@ -29,7 +29,7 @@ const failed = ref(false)
 
 const ALERTS: Record<SignInReason, string> = {
   expired: SESSION_EXPIRED_MESSAGE,
-  unavailable: 'Could not reach the sign-in service. Please try again later.',
+  unavailable: 'Could not reach the login service. Please try again later.',
 }
 const alert = computed(() =>
   failed.value ? ALERTS.unavailable : ALERTS[route.query.reason as SignInReason],
@@ -59,10 +59,10 @@ async function signIn() {
     >
       <div class="mb-6"><AppMark large /></div>
       <h1 class="text-2xl font-semibold tracking-tight text-brand">
-        {{ t('Sign in to Task Manager') }}
+        {{ t('Log in to Task Manager') }}
       </h1>
       <p class="mt-2 text-sm leading-6 text-muted-foreground">
-        {{ t('Continue to Keycloak to sign in.') }}
+        {{ t('Continue to Keycloak to log in.') }}
       </p>
       <div v-if="alert" class="mt-4">
         <AlertMessage>{{ translateMessage(alert) }}</AlertMessage>
@@ -74,7 +74,7 @@ async function signIn() {
         :disabled="redirecting"
         @click="signIn"
       >
-        {{ t('Sign in') }}
+        {{ t('Log in') }}
       </button>
     </section>
   </main>

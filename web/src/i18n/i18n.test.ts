@@ -38,7 +38,7 @@ describe('in Japanese', () => {
   it('translates, puts values where the language wants them, and uses the noted keys', () => {
     setLocale('ja')
     expect(t('Delete {title}', { title: 'Report' })).toBe('Reportを削除')
-    expect(tParts('Signed in as {email}')).toEqual(['', ' でサインイン中'])
+    expect(tParts('Logged in as {email}')).toEqual(['', ' でログイン中'])
     expect(t('Edit task')).toBe('タスクを編集')
     expect(t('Edit task (button)')).toBe('編集')
     expect(t('Create task')).toBe('作成')

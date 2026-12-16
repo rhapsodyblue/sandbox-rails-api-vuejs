@@ -7,7 +7,7 @@ import { t, tParts } from '@/i18n/messages'
 import { type AuthClient, authClient } from '@/lib/auth'
 import { button } from '@/lib/ui'
 
-// The sidebar's account section: the theme choice, "Signed in as alice (admin)", and Sign out (ghost, not red, like
+// The sidebar's account section: the theme choice, "Logged in as alice (admin)", and Log out (ghost, not red, like
 // the kmp web app). `admin` comes from the API (`GET /api/me`): the role is in its database.
 const props = withDefaults(
   defineProps<{
@@ -19,7 +19,7 @@ const props = withDefaults(
 )
 
 const parts = computed(() =>
-  tParts(props.admin ? 'Signed in as {username} (admin)' : 'Signed in as {username}'),
+  tParts(props.admin ? 'Logged in as {username} (admin)' : 'Logged in as {username}'),
 )
 const signingOut = shallowRef(false)
 
@@ -42,7 +42,7 @@ async function signOut() {
     </p>
     <button type="button" :class="button('ghost', 'block')" :disabled="signingOut" @click="signOut">
       <LogOut :size="16" aria-hidden="true" />
-      {{ t('Sign out') }}
+      {{ t('Log out') }}
     </button>
   </div>
 </template>

@@ -11,7 +11,7 @@ import { authClient } from '@/lib/auth'
 import { APP_NAME } from '@/lib/title'
 
 // The design system's AppShell: a 256px sidebar from 768px up, a top bar below that, with the
-// signed-in user and Sign out. The username shows from the token at once; whether the user is an
+// signed-in user and Log out. The username shows from the token at once; whether the user is an
 // admin comes from the API.
 const username = authClient.getUsername()
 const { data: me } = useAsyncData(getMe)

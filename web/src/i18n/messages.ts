@@ -28,17 +28,17 @@ const ja = {
   Status: 'ステータス',
   Actions: '操作',
   'Status: {status}': '状態: {status}',
-  'Signed in as {email}': '{email} でサインイン中',
-  'Signed in as {email} (admin)': '{email} でサインイン中（管理者）',
-  'Sign out': 'サインアウト',
+  'Logged in as {email}': '{email} でログイン中',
+  'Logged in as {email} (admin)': '{email} でログイン中（管理者）',
+  'Log out': 'ログアウト',
   // The theme choice in the sidebar (this app's own)
   Theme: 'テーマ',
   System: 'システム',
   Light: 'ライト',
   Dark: 'ダーク',
   // This app's user menu: Keycloak usernames rather than the kmp app's email addresses.
-  'Signed in as {username}': '{username} でサインイン中',
-  'Signed in as {username} (admin)': '{username} でサインイン中（管理者）',
+  'Logged in as {username}': '{username} でログイン中',
+  'Logged in as {username} (admin)': '{username} でログイン中（管理者）',
   // Deleting
   Delete: '削除',
   'Delete {title}': '{title}を削除',
@@ -81,12 +81,12 @@ const ja = {
   'We couldn’t find the page you were looking for.': 'お探しのページは見つかりませんでした。',
   'Return to tasks': 'タスク一覧へ',
   // Sign-in
-  'Sign in': 'サインイン',
-  'Sign in to Task Manager': 'Task Manager にサインイン',
+  'Log in': 'ログイン',
+  'Log in to Task Manager': 'Task Manager にログイン',
   // This app's sign-in page (Keycloak shows the sign-in form).
-  'Continue to Keycloak to sign in.': 'Keycloak のサインイン画面に移動します。',
-  'Could not reach the sign-in service. Please try again later.':
-    'サインインのサービスに接続できませんでした。しばらくしてからもう一度お試しください。',
+  'Continue to Keycloak to log in.': 'Keycloak のログイン画面に移動します。',
+  'Could not reach the login service. Please try again later.':
+    'ログインのサービスに接続できませんでした。しばらくしてからもう一度お試しください。',
   'Enter your email and password to continue.': 'メールアドレスとパスワードを入力してください。',
   Email: 'メールアドレス',
   Password: 'パスワード',
@@ -116,8 +116,8 @@ const ja = {
     'サーバーに接続できませんでした。接続を確認して、もう一度お試しください。',
   'The server sent an unexpected response.': 'サーバーから予期しない応答がありました。',
   'An unexpected error occurred.': '予期しないエラーが発生しました。',
-  'Your session has expired. Please sign in again.':
-    'セッションの有効期限が切れました。もう一度サインインしてください。',
+  'Your session has expired. Please log in again.':
+    'セッションの有効期限が切れました。もう一度ログインしてください。',
 } as const satisfies Record<string, string>
 
 /** An English text the pages show. A text missing from the Japanese table fails the type check. */
@@ -147,8 +147,8 @@ export function t(key: MessageKey, values: Readonly<Record<string, string>> = {}
 
 /**
  * `key` in the pages' language, split around its one `{name}` placeholder, for markup
- * around the value: `const [before, after] = tParts('Signed in as {email}')`. The order of the
- * parts follows the language ("Signed in as X" / "X でサインイン中").
+ * around the value: `const [before, after] = tParts('Logged in as {email}')`. The order of the
+ * parts follows the language ("Logged in as X" / "X でログイン中").
  */
 export function tParts(key: MessageKey): [before: string, after: string] {
   const [before = '', after = ''] = lookup(key).split(/\{\w+\}/)

@@ -19,7 +19,7 @@ export function isNotFound(error: unknown): boolean {
 }
 
 /** What the SPA tells the user when the session cannot go on (token refresh failed, or a 401). */
-export const SESSION_EXPIRED_MESSAGE = 'Your session has expired. Please sign in again.'
+export const SESSION_EXPIRED_MESSAGE = 'Your session has expired. Please log in again.'
 
 /**
  * The English message to show for a failed request (translated where it is shown): the server's

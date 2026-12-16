@@ -37,7 +37,7 @@ export function createAuthClient(keycloak: KeycloakClient): AuthClient {
         .init({
           pkceMethod: 'S256',
           // A reload asks Keycloak (a redirect with prompt=none) whether its session is still
-          // there, so the user stays signed in without clicking "Sign in" again.
+          // there, so the user stays signed in without clicking "Log in" again.
           onLoad: 'check-sso',
           checkLoginIframe: false,
         })
